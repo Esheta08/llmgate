@@ -1,0 +1,121 @@
+# LLMGate local stack.  Start everything:  docker compose up -d --build
+name: llmgate
+
+services:
+  gateway:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      LLMGATE_DEFAULT_MODEL: ${LLMGATE_DEFAULT_MODEL:-llama3.2:1b}
+      # Read from the .env file next to this one (see .env.example). Empty = provider disabled.
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      DB_R2DBC_URL: r2dbc:postgresql://postgres:5432/llmgate
+      DB_JDBC_URL: jdbc:postgresql://postgres:5432/llmgate
+      # Local experiments only: lets scripts/outage_experiment.py break providers on purpose.
+      LLMGATE_CHAOS_ENABLED: "true"
+    depends_on:
+      ollama-pull:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8080 && printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q UP <&3'"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # One-shot job: downloads the models into the shared volume, then exits.
+  # Models are cached in the volume, so this is fast after the first run.
+  ollama-pull:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_HOST: ollama:11434
+      MODELS: ${OLLAMA_MODELS:-llama3.2:1b}
+    entrypoint: ["/bin/sh", "-c", "for m in $$MODELS; do echo pulling $$m; ollama pull $$m || exit 1; done"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+
+  # Used from Phase 5 (exact cache) and Phase 7 (rate limits).
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Request logs (Phase 3) and, later, the semantic cache with pgvector (Phase 5).
+  postgres:
+    image: pgvector/pgvector:pg17
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: llmgate
+      POSTGRES_USER: llmgate
+      POSTGRES_PASSWORD: llmgate   # local dev only
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U llmgate -d llmgate"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      # A labelled counter series appears at its first increment, so increase() never sees its 0
+      # and undercounts. This adds a synthetic 0 at the series' creation time (read from the
+      # gateway's _created timestamps, which needs the protobuf scrape format; enabled below).
+      - --enable-feature=created-timestamp-zero-ingestion
+    depends_on:
+      - gateway
+
+  # Dashboard: http://localhost:3000 (opens without login; admin / admin to edit).
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/llmgate.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+volumes:
+  ollama-data:
+  postgres-data:
+  prometheus-data:
+  grafana-data:

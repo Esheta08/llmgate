@@ -1,0 +1,161 @@
+{
+  "started": "2026-12-17T19:41:21",
+  "args": {
+    "url": "http://localhost:8080",
+    "model": "gpt-oss-20b",
+    "provider": "groq",
+    "rate": 0.4,
+    "phases": "30,60,30",
+    "modes": "off,on",
+    "stream_share": 0.5
+  },
+  "runs": {
+    "off": {
+      "summary": [
+        {
+          "phase": "healthy",
+          "requests": 12,
+          "success_pct": 83.3,
+          "p50_s": 0.58,
+          "p95_s": 0.99,
+          "served_by": {
+            "gpt-oss-20b": 10
+          },
+          "failures": {
+            "429": 2
+          }
+        },
+        {
+          "phase": "outage",
+          "requests": 24,
+          "success_pct": 0.0,
+          "p50_s": NaN,
+          "p95_s": NaN,
+          "served_by": {},
+          "failures": {
+            "502": 5,
+            "503": 19
+          }
+        },
+        {
+          "phase": "recovered",
+          "requests": 12,
+          "success_pct": 58.3,
+          "p50_s": 0.47,
+          "p95_s": 0.82,
+          "served_by": {
+            "gpt-oss-20b": 7
+          },
+          "failures": {
+            "503": 5
+          }
+        },
+        {
+          "phase": "all",
+          "requests": 48,
+          "success_pct": 35.4,
+          "p50_s": 0.55,
+          "p95_s": 0.98,
+          "served_by": {
+            "gpt-oss-20b": 17
+          },
+          "failures": {
+            "429": 2,
+            "502": 5,
+            "503": 24
+          }
+        }
+      ],
+      "circuit_transitions": [
+        [
+          1,
+          "CLOSED"
+        ],
+        [
+          39,
+          "OPEN"
+        ],
+        [
+          103,
+          "HALF_OPEN"
+        ],
+        [
+          107,
+          "CLOSED"
+        ]
+      ]
+    },
+    "on": {
+      "summary": [
+        {
+          "phase": "healthy",
+          "requests": 12,
+          "success_pct": 100.0,
+          "p50_s": 6.9,
+          "p95_s": 8.56,
+          "served_by": {
+            "gpt-oss-20b": 4,
+            "gemini-flash-lite": 8
+          },
+          "failures": {}
+        },
+        {
+          "phase": "outage",
+          "requests": 24,
+          "success_pct": 100.0,
+          "p50_s": 2.19,
+          "p95_s": 24.09,
+          "served_by": {
+            "gemini-flash-lite": 16,
+            "llama3.2:1b": 8
+          },
+          "failures": {}
+        },
+        {
+          "phase": "recovered",
+          "requests": 12,
+          "success_pct": 100.0,
+          "p50_s": 1.75,
+          "p95_s": 7.1,
+          "served_by": {
+            "gemini-flash-lite": 7,
+            "llama3.2:1b": 3,
+            "gpt-oss-20b": 2
+          },
+          "failures": {}
+        },
+        {
+          "phase": "all",
+          "requests": 48,
+          "success_pct": 100.0,
+          "p50_s": 1.81,
+          "p95_s": 13.75,
+          "served_by": {
+            "gpt-oss-20b": 6,
+            "gemini-flash-lite": 31,
+            "llama3.2:1b": 11
+          },
+          "failures": {}
+        }
+      ],
+      "circuit_transitions": [
+        [
+          0,
+          "CLOSED"
+        ],
+        [
+          18,
+          "OPEN"
+        ],
+        [
+          116,
+          "HALF_OPEN"
+        ],
+        [
+          120,
+          "CLOSED"
+        ]
+      ]
+    }
+  }
+}

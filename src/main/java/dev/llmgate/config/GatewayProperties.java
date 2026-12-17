@@ -1,0 +1,83 @@
+package dev.llmgate.config;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+/** Typed view of the {@code llmgate.*} settings in application.yml. */
+@ConfigurationProperties(prefix = "llmgate")
+public record GatewayProperties(
+        String defaultModel,
+        double usdToInr,
+        Map<String, Provider> providers,
+        List<ModelEntry> models,
+        RequestLog requestLog,
+        Resilience resilience) {
+
+    public GatewayProperties {
+        providers = providers == null ? Map.of() : providers;
+        models = models == null ? List.of() : models;
+        requestLog = requestLog == null ? new RequestLog(10_000, 200, Duration.ofMillis(500)) : requestLog;
+        resilience = resilience == null ? Resilience.DEFAULTS : resilience;
+    }
+
+    /** Retries and circuit breakers (see application.yml for what each number means). */
+    public record Resilience(Retry retry, CircuitBreaker circuitBreaker) {
+
+        static final Resilience DEFAULTS = new Resilience(null, null);
+
+        public Resilience {
+            retry = retry == null ? new Retry(1, Duration.ofMillis(300), Duration.ofSeconds(2)) : retry;
+            circuitBreaker = circuitBreaker == null
+                    ? new CircuitBreaker(20, 5, 50, Duration.ofSeconds(25), 80, Duration.ofSeconds(30), 2)
+                    : circuitBreaker;
+        }
+
+        public record Retry(int maxRetries, Duration initialBackoff, Duration maxBackoff) {
+        }
+
+        public record CircuitBreaker(int slidingWindowSize, int minimumCalls, float failureRateThreshold,
+                Duration slowCallDuration, float slowCallRateThreshold, Duration openDuration, int halfOpenCalls) {
+        }
+    }
+
+    /** How request rows are buffered before being written to Postgres. */
+    public record RequestLog(int queueCapacity, int batchSize, Duration flushInterval) {
+    }
+
+    public Provider provider(String name) {
+        Provider p = providers.get(name);
+        if (p == null) {
+            throw new IllegalStateException("No llmgate.providers." + name + " section in application.yml");
+        }
+        return p;
+    }
+
+    /** Connection settings for one provider. apiKey is empty for providers that need none (Ollama). */
+    public record Provider(String baseUrl, String apiKey, Duration timeout) {
+
+        public Provider {
+            timeout = timeout == null ? Duration.ofSeconds(60) : timeout;
+        }
+
+        public boolean hasApiKey() {
+            return apiKey != null && !apiKey.isBlank();
+        }
+    }
+
+    /** One entry of the model catalog. {@code fallbacks} are other catalog ids, tried in order. */
+    public record ModelEntry(
+            String id,
+            String provider,
+            String upstreamModel,
+            double inputUsdPerMtok,
+            double outputUsdPerMtok,
+            List<String> fallbacks) {
+
+        public ModelEntry {
+            fallbacks = fallbacks == null ? List.of() : List.copyOf(fallbacks);
+        }
+    }
+}

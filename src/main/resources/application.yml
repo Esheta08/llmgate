@@ -1,0 +1,113 @@
+spring:
+  application:
+    name: llmgate
+  # The app talks to Postgres reactively (R2DBC). Flyway needs plain JDBC, only for migrations at startup.
+  r2dbc:
+    url: ${DB_R2DBC_URL:r2dbc:postgresql://localhost:5432/llmgate}
+    username: ${DB_USER:llmgate}
+    password: ${DB_PASSWORD:llmgate}
+  flyway:
+    url: ${DB_JDBC_URL:jdbc:postgresql://localhost:5432/llmgate}
+    user: ${DB_USER:llmgate}
+    password: ${DB_PASSWORD:llmgate}
+
+server:
+  port: 8080
+
+llmgate:
+  # Used when a request has no "model" field.
+  default-model: ${LLMGATE_DEFAULT_MODEL:llama3.2:1b}
+  # Only for showing costs in rupees; prices below are in USD.
+  usd-to-inr: 88.0
+
+  resilience:
+    retry:
+      # Retries on the SAME model, only for transient failures (5xx, timeout, connection lost).
+      # Not for 429: a rate-limited provider goes straight to the fallback.
+      max-retries: 1
+      initial-backoff: 300ms     # then doubled, with random jitter so clients don't retry in lockstep
+      max-backoff: 2s
+    circuit-breaker:
+      # One breaker per deployment (provider + upstream model): Gemini can be overloaded on
+      # gemini-flash while gemini-flash-lite is fine, so a per-provider breaker would be too coarse.
+      sliding-window-size: 20        # judge health on the last 20 calls
+      minimum-calls: 5               # ...but only once there are at least 5
+      failure-rate-threshold: 50     # open when half of them failed
+      slow-call-duration: 25s        # a call slower than this counts as "slow"
+      slow-call-rate-threshold: 80   # open when 80% are slow (Gemini taking 50 s is an outage too)
+      open-duration: 30s             # then fail fast for 30 s before trying again
+      half-open-calls: 2             # trial calls that decide whether to close again
+
+  # Fault injection for outage experiments (PUT /admin/chaos/{provider}). Never enable in production.
+  chaos:
+    enabled: ${LLMGATE_CHAOS_ENABLED:false}
+
+  # Rows are queued in memory and written to Postgres in batches, off the request path.
+  # If Postgres is slow or down, the queue fills and new rows are dropped (and counted)
+  # rather than slowing down or failing user requests.
+  request-log:
+    queue-capacity: 10000
+    batch-size: 200
+    flush-interval: 500ms
+
+  providers:
+    ollama:
+      # In Docker: http://ollama:11434, or http://host.docker.internal:11434 for a native Ollama.
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      timeout: 120s
+    groq:
+      base-url: https://api.groq.com/openai/v1
+      api-key: ${GROQ_API_KEY:}
+      timeout: 30s
+    gemini:
+      base-url: https://generativelanguage.googleapis.com/v1beta
+      api-key: ${GEMINI_API_KEY:}
+      timeout: 30s
+
+  # The model catalog: what clients may put in "model", and where it goes.
+  # Prices are USD per 1 million tokens at the provider's paid list price, so the
+  # gateway can report what each request *would* cost (and later, what the cache saved),
+  # even on free tiers. Check the providers' pricing pages and update them now and then.
+  # Any model not listed here can still be called as "<provider>/<model>", e.g. "ollama/llama3.2:3b".
+  # fallbacks: tried in order when this model's provider can't serve the request (error, timeout,
+  # rate limit, open circuit). Not for 400s: a bad request fails everywhere. Pass-through models have none.
+  models:
+    - id: llama3.2:1b
+      provider: ollama
+      upstream-model: llama3.2:1b
+      input-usd-per-mtok: 0
+      output-usd-per-mtok: 0
+      fallbacks: []   # local: the last resort for the others
+    - id: gpt-oss-20b
+      provider: groq
+      upstream-model: openai/gpt-oss-20b
+      input-usd-per-mtok: 0.075
+      output-usd-per-mtok: 0.30
+      fallbacks: [gemini-flash-lite, llama3.2:1b]
+    - id: gpt-oss-120b
+      provider: groq
+      upstream-model: openai/gpt-oss-120b
+      input-usd-per-mtok: 0.15
+      output-usd-per-mtok: 0.60
+      fallbacks: [gemini-flash, gpt-oss-20b]
+    - id: gemini-flash-lite
+      provider: gemini
+      upstream-model: gemini-flash-lite-latest
+      input-usd-per-mtok: 0.10
+      output-usd-per-mtok: 0.40
+      fallbacks: [gpt-oss-20b, llama3.2:1b]
+    - id: gemini-flash
+      provider: gemini
+      upstream-model: gemini-flash-latest
+      input-usd-per-mtok: 0.30
+      output-usd-per-mtok: 2.50
+      fallbacks: [gpt-oss-120b, gemini-flash-lite]
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  metrics:
+    tags:
+      application: llmgate

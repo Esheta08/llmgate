@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 5s      # short, so the dashboard reacts quickly during demos and load tests
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: llmgate
+    metrics_path: /actuator/prometheus
+    # Protobuf first: it carries each counter's creation time (see --enable-feature in compose.yaml).
+    scrape_protocols: [PrometheusProto, OpenMetricsText1.0.0, PrometheusText0.0.4]
+    static_configs:
+      - targets: ["gateway:8080"]

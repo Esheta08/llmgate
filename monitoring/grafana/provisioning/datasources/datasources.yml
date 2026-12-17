@@ -1,0 +1,22 @@
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    jsonData:
+      timeInterval: 5s
+  # The request_log table, for per-request detail that metrics don't keep.
+  - name: Postgres
+    uid: postgres
+    type: grafana-postgresql-datasource
+    url: postgres:5432
+    user: llmgate
+    secureJsonData:
+      password: llmgate   # local dev only
+    jsonData:
+      database: llmgate
+      sslmode: disable
+      postgresVersion: 1700

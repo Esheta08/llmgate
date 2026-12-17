@@ -1,0 +1,363 @@
+# LLMGate
+
+A cost-aware LLM gateway with semantic caching and intelligent routing.
+
+Apps send OpenAI-format requests to LLMGate instead of a provider; they change only their `base_url`.
+The gateway decides whether to call a model at all (cache), which model and provider to use (routing),
+what to do when a provider fails (retries, circuit breaker, fallback), whether the caller may spend more
+(rate limits, budgets), and records cost, tokens and latency for every request.
+
+## Status
+
+| Phase | What | State |
+|---|---|---|
+| 0 | WebFlux skeleton, OpenAI-compatible API, Ollama adapter, Docker Compose | ✅ done |
+| 1 | Provider adapters: Groq, Gemini; model catalog; cost per request | ✅ done |
+| 2 | Streaming (SSE) for all providers | ✅ done |
+| 3 | Observability: request log (R2DBC), Prometheus, Grafana | ✅ done |
+| 4 | Reliability: retry, circuit breaker, fallback, chaos tests | ✅ done |
+| 5 | Exact cache (Redis) + semantic cache (pgvector) | ⏳ next |
+| 6 | Smart routing | |
+| 7 | API keys, token-bucket rate limits, budgets | |
+| 8 | PII redaction (optional) | |
+| 9 | Benchmarks, AWS deploy | |
+
+## Run it
+
+Needs Docker. For Groq and Gemini, copy `.env.example` to `.env` and add free keys from console.groq.com and aistudio.google.com. Without a key, that provider is simply turned off, and Ollama still works. The first start downloads the images and the `llama3.2:1b` model (~1.3 GB), so it takes a few minutes.
+
+```bash
+docker compose up -d --build --wait gateway redis postgres prometheus grafana
+```
+
+| What | Where |
+|---|---|
+| Gateway (OpenAI-compatible API) | http://localhost:8080/v1 |
+| Grafana dashboard ("LLMGate overview") | http://localhost:3000. No login needed to view; use admin / admin to edit. |
+| Prometheus | http://localhost:9090 |
+| Postgres (`request_log`) | `docker compose exec postgres psql -U llmgate` |
+
+Then try it:
+
+```bash
+curl -s localhost:8080/v1/chat/completions -H 'Content-Type: application/json' \
+  -d '{"model":"gpt-oss-20b","messages":[{"role":"user","content":"Say hi in 5 words"}]}'
+```
+
+Add `-i` to see the gateway's own headers:
+
+| Header | Meaning |
+|---|---|
+| `X-LLMGate-Request-Id` | The request's row in `request_log` |
+| `X-LLMGate-Provider`, `X-LLMGate-Model` | Who actually answered |
+| `X-LLMGate-Fallback-From` | The model you asked for, if a fallback answered instead |
+| `X-LLMGate-Attempts` | Calls made, including retries and fallbacks |
+| `X-LLMGate-Cost-USD`, `X-LLMGate-Latency-Ms` | Non-streaming responses only |
+
+Send `X-LLMGate-Fallback: off` to pin a request to the model you asked for.
+
+```bash
+curl -s localhost:8080/v1/models
+```
+
+With the official OpenAI SDK, which is the drop-in test:
+
+```bash
+pip install openai && LLMGATE_MODEL=gpt-oss-20b python scripts/openai_sdk_smoke_test.py
+```
+
+Streaming, token by token:
+
+```bash
+curl -N localhost:8080/v1/chat/completions -H 'Content-Type: application/json' \
+  -d '{"model":"gpt-oss-20b","stream":true,"messages":[{"role":"user","content":"Count to 10"}]}'
+```
+
+```bash
+LLMGATE_MODEL=gemini-flash-lite python scripts/openai_sdk_stream_demo.py
+```
+
+The demo prints time to first token (TTFT).
+
+To fill the dashboard, send a mix of models, streams, typos and early hang-ups:
+
+```bash
+python scripts/generate_traffic.py 60 3
+```
+
+Stop everything (models and data stay in Docker volumes):
+
+```bash
+docker compose down
+```
+
+### Faster on a Mac: run Ollama natively
+
+Ollama inside Docker on macOS has no GPU access, so it runs on the CPU. Native Ollama uses Apple's Metal GPU and is several times faster.
+Install it from ollama.com, run `ollama pull llama3.2:1b`, then:
+
+```bash
+OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up -d --build --wait gateway
+```
+
+### Run the gateway without Docker (for development)
+
+```bash
+./mvnw spring-boot:run
+```
+
+This needs Java 17+, Ollama on `localhost:11434` and Postgres on `localhost:5432` (`docker compose up -d postgres`).
+
+```bash
+./mvnw test
+```
+
+The tests use fake providers, so they need no model or API keys. They do need Docker running, because they start a real Postgres container with Testcontainers.
+
+## Models
+
+Clients choose a model with the normal `model` field. The catalog lives in `application.yml` (`llmgate.models`).
+
+| `model` | Provider | Upstream model | USD per 1M tokens (in / out) |
+|---|---|---|---|
+| `llama3.2:1b` (default) | ollama | llama3.2:1b | 0 / 0 |
+| `gpt-oss-20b` | groq | openai/gpt-oss-20b | 0.075 / 0.30 |
+| `gpt-oss-120b` | groq | openai/gpt-oss-120b | 0.15 / 0.60 |
+| `gemini-flash-lite` | gemini | gemini-flash-lite-latest | 0.10 / 0.40 |
+| `gemini-flash` | gemini | gemini-flash-latest | 0.30 / 2.50 |
+
+Each catalog model has a **fallback chain** (see [Reliability](#reliability)):
+
+| Model | Falls back to |
+|---|---|
+| `gpt-oss-20b` | `gemini-flash-lite` → `llama3.2:1b` |
+| `gpt-oss-120b` | `gemini-flash` → `gpt-oss-20b` |
+| `gemini-flash-lite` | `gpt-oss-20b` → `llama3.2:1b` |
+| `gemini-flash` | `gpt-oss-120b` → `gemini-flash-lite` |
+| `llama3.2:1b` | none (local, the last resort) |
+
+- You can also send the provider's own id (`openai/gpt-oss-20b`) or `<provider>/<model>` for anything not in the catalog (`ollama/llama3.2:3b`). Pass-through models have no price, so no cost header is sent.
+- Prices are paid list prices, so the gateway reports what traffic *would* cost even on free tiers. This is the baseline for measuring cache savings in Phase 5. Check the providers' pricing pages and update the numbers now and then.
+- **Reasoning models** (gpt-oss, Gemini) spend part of `max_tokens` on hidden thinking, and those tokens are billed. With a small `max_tokens` the answer can be empty, with `finish_reason: "length"`.
+
+## API
+
+| Endpoint | Notes |
+|---|---|
+| `POST /v1/chat/completions` | OpenAI format. Supports `model`, `messages`, `temperature`, `top_p`, `max_tokens`, `stream`, `stream_options.include_usage`. Other fields are ignored. |
+| `GET /v1/models` | Catalog models whose provider has an API key |
+| `GET /actuator/health`, `/actuator/prometheus` | Health and metrics |
+
+The response body is exactly OpenAI's. Gateway facts go in headers instead, so no client parser breaks.
+
+Errors use OpenAI's `{"error": {"message", "type", "code"}}` shape, so client SDKs raise their normal exceptions:
+
+| Situation | Gateway returns |
+|---|---|
+| Unknown model | 404 `model_not_found` |
+| Bad request (the provider said 400) | 400 `invalid_request_error` |
+| Provider rate-limited us | 429 `rate_limit_error` |
+| Provider has no API key | 503 `provider_unavailable` |
+| Provider down, or rejected the gateway's key | 502 `provider_error` |
+| Provider too slow | 504 |
+
+## Streaming
+
+With `"stream": true`, the answer comes back as Server-Sent Events in OpenAI's format, whatever the provider:
+
+```
+data: {"object":"chat.completion.chunk","choices":[{"delta":{"role":"assistant","content":""},"finish_reason":null}],...}
+data: {"object":"chat.completion.chunk","choices":[{"delta":{"content":"Hello"},"finish_reason":null}],...}
+data: {"object":"chat.completion.chunk","choices":[{"delta":{},"finish_reason":"stop"}],...}
+data: {"object":"chat.completion.chunk","choices":[],"usage":{...}}      ← only with stream_options.include_usage
+: llmgate provider=groq model=gpt-oss-20b ttft_ms=738 latency_ms=752 cost_usd=0.00002258
+data: [DONE]
+```
+
+| Provider | What it sends | What the adapter does |
+|---|---|---|
+| Groq | OpenAI SSE, plus `delta.reasoning` chunks | Parses chunks and stops at `[DONE]`. Reasoning chunks are dropped. |
+| Ollama | Newline-delimited JSON; the last line has `done: true` and token counts | Converts each line into chunks, then adds the finish and usage chunks |
+| Gemini | `streamGenerateContent?alt=sse`; each event carries a running usage total | Drops thought parts and uses the last usage total |
+
+- **Cost and TTFT are only known at the end**, after the headers have been sent. They go in an SSE comment line (`: llmgate ...`), which OpenAI clients ignore by the SSE rules. The gateway always asks the provider for usage, even when the client didn't, so it can price every request.
+- **Errors before the first token** (unknown model, provider 429 or outage) are normal HTTP errors with JSON bodies. To make this possible, `ProviderAdapter.stream()` returns `Mono<Flux<Chunk>>`: the Mono succeeds only after the provider answers 2xx. Phase 4 will use that moment to fail over silently to another provider.
+- **Errors after the first token** can't change the HTTP status, because 200 was already sent. The client gets an `data: {"error": {...}}` event and no `[DONE]`. OpenAI SDKs raise this as `APIError`.
+- **Client disconnects cancel the upstream call.** When the user closes the tab, the Reactor subscription is cancelled, the connection to the provider closes, and generation (and billing) stops. A test checks this.
+- Response headers `Cache-Control: no-cache` and `X-Accel-Buffering: no` stop proxies from buffering the stream.
+
+Measured locally (Dec 2026; Ollama on CPU in Docker):
+
+| Model | Time to first token | Total |
+|---|---|---|
+| gpt-oss-20b (Groq) | 0.74 s | 0.79 s |
+| gemini-flash-lite | 0.98 s | 1.23 s |
+| llama3.2:1b (Ollama) | 6.9 s | 11.6 s |
+
+## Observability
+
+Every request that reaches the chat pipeline is recorded **exactly once**, however it ends: success, HTTP error, error mid-stream, or the client hanging up. It goes to three places:
+
+| Where | What it's for |
+|---|---|
+| **`request_log` table** (Postgres) | One row per request: model, provider, outcome, status, tokens, `cost_usd`, `latency_ms`, `ttft_ms`, error code and message, `cache`. Use it for cost reports, debugging one request, and (Phase 5) cache savings. Every response carries `X-LLMGate-Request-Id`, which is the row's `id`. |
+| **Prometheus metrics** at `/actuator/prometheus` | Aggregates for dashboards and alerts: `llmgate_requests_total`, `llmgate_request_latency_seconds` (histogram), `llmgate_ttft_seconds`, `llmgate_tokens_total`, `llmgate_cost_usd_total`, plus `llmgate_request_log_*` for the writer's own health. |
+| **One log line** | `request id=… model=… provider=… outcome=… status=… latency_ms=… cost_usd=…` |
+
+The Grafana dashboard shows:
+- **Stat panels:** requests, error rate, cost, p95 latency, p95 TTFT, tokens.
+- **Charts:** traffic by provider, a donut of traffic per model, and outcome bars.
+- **By model:** latency and TTFT (p50/p95), cost per hour, and tokens per second.
+- **Errors:** errors by provider and status.
+- **Writer health:** request-log queue size, rows written and rows dropped.
+- **Two tables read straight from `request_log`:** cost by model, and the latest requests.
+
+### Design choices
+
+- **Writing logs never slows or fails a request.** Rows go into a bounded in-memory queue, which takes no time and never blocks. A background loop writes them to Postgres every 500 ms as multi-row batches, so 1,000 req/s becomes about 2 inserts/s.
+  - If Postgres is down, the queue fills, and new rows are dropped and counted in `llmgate_request_log_dropped_total` rather than causing user-facing errors.
+  - On a clean shutdown, the remaining rows are flushed. On a hard kill, rows still in the queue are lost.
+- **Recorded exactly once.** `RequestTrace` collects facts while the request runs. An atomic flag means a client cancel racing with completion can't produce two rows.
+- **Outcomes:**
+  - `success`
+  - `error`: an HTTP error, so nothing was streamed.
+  - `stream_error`: failed after a 200, so the status column shows 200.
+  - `client_disconnect`: stored as status 499, nginx's code for "client closed request".
+- **Bounded metric labels.** The `model` label is the catalog id. Any `<provider>/<model>` pass-through becomes `passthrough`. Clients choose the model string, so using it raw would let anyone create unlimited Prometheus time series.
+- **Counter-initialization fix.** A labelled counter series appears at its first increment, at value 1, so `increase()` never sees its 0 and undercounts. With many low-traffic label combinations, the dashboard showed 35 requests when 60 had been sent. Prometheus runs with `created-timestamp-zero-ingestion` and scrapes the protobuf format, which carries each series' creation time, so it adds the missing 0. After the fix: 30 sent, about 31.7 shown. The small excess is `increase()` extrapolating to the edges of the window.
+- **Schema migrations** use Flyway over JDBC at startup. Everything at runtime uses R2DBC (reactive), so no request thread ever blocks on the database.
+- **Tests run against real Postgres** (Testcontainers, the same pgvector image), not an in-memory fake.
+
+Useful queries:
+
+```sql
+-- Spend and failures per model today
+SELECT model_id, count(*), count(*) FILTER (WHERE outcome <> 'success') AS failed,
+       round(sum(cost_usd), 4) AS usd, percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms) AS p95_ms
+FROM request_log WHERE created_at > current_date GROUP BY 1 ORDER BY usd DESC NULLS LAST;
+
+-- What went wrong recently
+SELECT created_at, model_id, provider, http_status, error_code, left(error_message, 120)
+FROM request_log WHERE outcome <> 'success' ORDER BY created_at DESC LIMIT 20;
+```
+
+What the first real traffic showed (Dec 2026, free tiers):
+- Groq and Gemini both rate-limited bursts with 429s.
+- `gemini-flash` was overloaded: about 50 s to the first token, plus a 503 and a 60 s timeout.
+- One Gemini stream failed partway with "model is experiencing high demand".
+
+Phase 4 (retries, circuit breaker, fallback) is the response to exactly this.
+
+## Reliability
+
+LLM providers fail often, and in several different ways. In this project's own traffic:
+- both free tiers rate-limited bursts (429);
+- `gemini-flash` returned "high demand" 503s and hung past 60 s;
+- one Gemini stream broke off halfway.
+
+The gateway handles each kind of failure differently:
+
+| Failure | Same model: retry? | Next model in the chain? | Counts against the circuit? |
+|---|---|---|---|
+| 5xx, timeout, lost connection, stream broke before any text | once, after a jittered backoff | yes, if the retry also fails | yes |
+| 429 rate limit | **no**: retrying makes it worse | yes, at once | yes |
+| 401/403 (the gateway's own key is bad) | no | yes | yes |
+| Circuit open | no (skipped in 0 ms) | yes, at once | n/a |
+| 400 bad request | no | **no**: every model would refuse it | no (ignored) |
+| Stream broke **after** text was sent | no | **no**: the client already has partial text | yes |
+
+How each part works:
+- **Circuit breakers** (Resilience4j), one per *deployment* (`provider:upstream-model`). Gemini can be overloaded on `gemini-flash` while `gemini-flash-lite` is fine, so one breaker per provider would be too coarse.
+  - A breaker opens when 50% of the last 20 calls failed (after at least 5 calls), or when 80% took longer than 25 s.
+  - While open, calls are refused instantly for 30 s, so requests go straight to the fallback instead of waiting for a timeout. Then 2 trial calls decide whether it closes again.
+- **Retries** use Reactor's `Retry.backoff`: 1 retry, a 300 ms base, ±50% jitter, and only for transient errors. Jitter stops many clients from hitting a recovering provider at the same moment.
+- **Streams fail over until the first token.** `FirstToken` holds the stream back until real text arrives. Role-only chunks and hidden reasoning don't count. A provider that accepts the request and then fails before writing anything is replaced, and the client never sees it. After the first token the stream is committed to that provider.
+- **Cloud timeouts are 30 s** (down from 60 s). An answer that hasn't started after 30 s is better served by the fallback.
+- **When everything fails,** the client gets the last error, with a message listing every attempt, for example `All models in the fallback chain failed [gpt-oss-20b:error(provider_error,152ms), ...]`.
+- **`request_log` records each attempt:** `attempts`, `fallback_from` and `attempt_detail`.
+
+### Outage experiment
+
+`scripts/outage_experiment.py` sends a steady 0.4 req/s to `gpt-oss-20b`, half of them streaming. New requests arrive on schedule whether or not earlier ones have finished, like real users. The run has three phases: 30 s healthy, 60 s with Groq forced to fail through the chaos switch, then 30 s recovered. It runs twice, once with fallback off and once with it on.
+
+Results on 17 Dec 2026, with real free-tier providers (raw data in `results/outage-20261217-194522.json`):
+
+| Fallback | Healthy | **Outage** | Recovered | **Overall success** | Served by |
+|---|---|---|---|---|---|
+| off | 83.3% (two real Groq 429s) | **0%** | 58.3% | **35.4%** (17/48) | gpt-oss-20b |
+| on | 100% | **100%** | 100% | **100%** (48/48) | gemini-flash-lite 31, llama3.2:1b 11, gpt-oss-20b 6 |
+
+What the numbers mean:
+- **Not a clean "healthy" baseline.** During the fallback-on run, Groq's *real* free-tier limit kicked in after 5 requests, because the earlier run had used up the per-minute quota. Four real 429s opened the breaker before any fault was injected. The gateway absorbed a real rate-limit event as well as the injected outage, with no failed requests.
+- **Latency got worse in exchange for availability.** p50 went from 0.55 s to 1.81 s overall, and p95 during the outage was 24 s. The fallbacks were slower right then: `gemini-flash-lite` took 6–13 s per answer, and `llama3.2:1b` queued on a CPU. Fallback trades speed for success. A faster cloud model as the second link would narrow the gap.
+- **Recovery lag.** With fallback off, 5 requests still failed *after* Groq recovered, because the breaker stays open until its 30 s window ends. A shorter `open-duration` recovers sooner but sends more trial calls to a provider that may still be down.
+- **Clean benchmark numbers** for the resume will come from Phase 9's load tests, run at a rate below the free-tier limits.
+
+### Chaos switch (local experiments only)
+
+With `LLMGATE_CHAOS_ENABLED=true` (which compose sets), faults can be injected into any provider at runtime. The failures look exactly like real ones to the retry and failover code.
+
+```bash
+curl -X PUT localhost:8080/admin/chaos/groq -H 'Content-Type: application/json' -d '{"errorRate":1.0,"status":503}'
+```
+
+Other faults:
+- `{"status":429}` for a rate limit
+- `{"latencyMs":40000}` for a hang
+- `{"streamErrorRate":1,"streamErrorAfter":1}` for a stream that breaks off
+
+```bash
+curl localhost:8080/admin/circuits           # breaker state per deployment
+```
+
+```bash
+curl -X DELETE localhost:8080/admin/chaos    # back to normal
+```
+
+`/admin/*` has no authentication until Phase 7. Don't expose port 8080 publicly.
+
+The Grafana dashboard has a **Resilience** row: circuit state per deployment over time, fallbacks per second (from → to, with the reason), calls by result (success, error, circuit_open, retry), and the share of requests answered by a fallback.
+
+## Code layout
+
+```
+src/main/java/dev/llmgate/
+├── api/                 ChatController (/v1/*), ChatService (the pipeline), ApiExceptionHandler, dto/
+├── routing/             ModelRegistry: "model" → provider + upstream id + price
+├── cost/                CostCalculator
+├── observability/       RequestTrace → RequestRecord → RequestObserver (GatewayMetrics + RequestLogWriter)
+├── resilience/          FailoverExecutor (retry + breaker + fallback), CircuitBreakers, FirstToken, Attempt
+├── chaos/               ChaosAdapter (fault-injecting wrapper), ChaosState, Fault
+├── admin/               /admin/circuits, /admin/chaos
+├── provider/            ProviderAdapter interface, ProviderException, ProviderErrors (status mapping)
+│   ├── ollama/          OpenAI ⇄ Ollama /api/chat
+│   ├── openai/          OpenAI-compatible providers (Groq): no translation needed
+│   ├── gemini/          OpenAI ⇄ Gemini generateContent / streamGenerateContent
+│   └── ChunkFactory, SseJson   shared streaming helpers
+└── config/              GatewayProperties (llmgate.* in application.yml), ProvidersConfig (adapter beans)
+```
+
+### How a request flows today (Phase 4)
+
+```
+client ─▶ ChatController ─▶ ChatService ─▶ ModelRegistry.resolveChain(model) = [model, fallback 1, fallback 2]
+                                       ─▶ FailoverExecutor: for each model: circuit open? skip
+                                              └─ adapter.complete / adapter.stream (+ FirstToken) ─▶ Ollama / Groq / Gemini
+                                                 transient error → retry once │ 429 / still failing → next model
+       ◀─ OpenAI JSON + X-LLMGate-* headers, or SSE chunks + stats comment + [DONE]
+                     │ when the request ends, however it ends (once)
+                     ▼
+              RequestObserver ─▶ Prometheus metrics (in memory, scraped every 5 s) ─▶ Grafana
+                              ─▶ bounded queue ─▶ batch insert every 500 ms ─▶ Postgres request_log ─▶ Grafana tables
+```
+
+Later phases plug into `ChatService`: auth, rate limiting, PII redaction, exact cache, semantic cache, router and resilience.
+
+## Design notes
+
+- **WebFlux instead of MVC.** LLM calls spend seconds waiting on the network. Netty's event loop handles many in-flight requests on a few threads, and streaming (Phase 2) maps directly onto `Flux`.
+- **Native Ollama API instead of its `/v1` OpenAI shim.** This is deliberate. The adapter has to translate between formats (for example `max_tokens` → `options.num_predict`, and token counts to `usage`), which is the same work the Gemini adapter will need.
+- **Unknown request fields are ignored**, so any OpenAI client works even when it sends fields the gateway doesn't use yet.
+- **Gemini translation.** System messages move into `systemInstruction`, `assistant` becomes `model`, and consecutive same-role turns are merged (Gemini rejects them). Thought parts are dropped from the answer, but their tokens count toward `completion_tokens`, because they are billed. Finish reasons are mapped to OpenAI's words: `MAX_TOKENS` becomes `length`, and `SAFETY` becomes `content_filter`.
+- **API keys go in headers, never URLs** (Gemini also accepts `?key=`), so they can't leak into logs or error messages. A test checks that error messages don't contain the key.
+- **401 from a provider becomes 502, not 401.** The gateway's key is wrong, not the client's.
