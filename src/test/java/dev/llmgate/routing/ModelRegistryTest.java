@@ -39,7 +39,7 @@ class ModelRegistryTest {
     static final ModelEntry LOCAL = new ModelEntry("local", "ollama", "llama3.2:1b", 0, 0, null);
 
     static GatewayProperties props(List<ModelEntry> models) {
-        return new GatewayProperties("local", 88.0, Map.of(), models, null, null);
+        return new GatewayProperties("local", 88.0, Map.of(), models, null, null, null);
     }
 
     final ModelRegistry registry = new ModelRegistry(props(List.of(FAST, LOCAL)),

@@ -43,8 +43,10 @@ public class RequestLogWriter implements InitializingBean, DisposableBean {
     private static final String INSERT = """
             INSERT INTO request_log (id, created_at, api_key_id, requested_model, model_id, provider, upstream_model,
                 stream, outcome, http_status, error_code, error_message, finish_reason, prompt_tokens,
-                completion_tokens, cost_usd, latency_ms, ttft_ms, cache, attempts, fallback_from, attempt_detail)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)
+                completion_tokens, cost_usd, latency_ms, ttft_ms, cache, attempts, fallback_from, attempt_detail,
+                cache_similarity, cost_saved_usd)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22,
+                $23, $24)
             """;
 
     private final ConnectionFactory connections;
@@ -139,6 +141,8 @@ public class RequestLogWriter implements InitializingBean, DisposableBean {
             bind(st, 19, r.attempts(), Integer.class);
             bind(st, 20, r.fallbackFrom(), String.class);
             bind(st, 21, r.attemptDetail(), String.class);
+            bind(st, 22, r.cacheSimilarity() == null ? null : r.cacheSimilarity().floatValue(), Float.class);
+            bind(st, 23, r.costSavedUsd(), java.math.BigDecimal.class);
         }
         return st;
     }

@@ -17,7 +17,9 @@ import io.micrometer.core.instrument.Timer;
  * llmgate_ttft_seconds_bucket{provider,model,le}                             (streams: time to first token)
  * llmgate_tokens_total{provider,model,type=prompt|completion}
  * llmgate_cost_usd_total{provider,model}
+ * llmgate_cache_saved_usd_total{model,layer}                                (what cache hits would have cost)
  * </pre>
+ * Cache hits are recorded with provider="cache", so provider latency stays the providers' own.
  * The model label is the catalog id; any pass-through model is labelled "passthrough". Clients choose
  * the model string, so using it raw as a label would let them create unlimited time series
  * (a "cardinality explosion") and overload Prometheus.
@@ -72,6 +74,12 @@ public class GatewayMetrics {
         }
         if (r.completionTokens() != null) {
             tokens(base, "completion").increment(r.completionTokens());
+        }
+        if (r.costSavedUsd() != null) {
+            Counter.builder("llmgate.cache.saved").baseUnit("usd")
+                    .description("List-price cost of model calls that cache hits avoided")
+                    .tag("model", model).tag("layer", r.cache().substring("hit-".length()))
+                    .register(meters).increment(r.costSavedUsd().doubleValue());
         }
         if (r.costUsd() != null) {
             Counter.builder("llmgate.cost").baseUnit("usd").description("List-price cost of answered requests")

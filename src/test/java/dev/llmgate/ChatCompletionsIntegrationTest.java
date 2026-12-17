@@ -72,6 +72,7 @@ class ChatCompletionsIntegrationTest {
     static void providerUrls(DynamicPropertyRegistry registry) {
         String base = "http://localhost:" + fake.port();
         registry.add("llmgate.providers.ollama.base-url", () -> base + "/ollama");
+        registry.add("llmgate.cache.enabled", () -> "false"); // CacheIntegrationTest covers the cache
         registry.add("llmgate.providers.groq.base-url", () -> base + "/groq");
         registry.add("llmgate.providers.groq.api-key", () -> "test-groq-key");
         registry.add("llmgate.providers.gemini.base-url", () -> base + "/gemini");

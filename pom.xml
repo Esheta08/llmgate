@@ -87,6 +87,11 @@
 			<artifactId>resilience4j-micrometer</artifactId>
 			<version>${resilience4j.version}</version>
 		</dependency>
+		<!-- Phase 5: exact-match response cache -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-redis-reactive</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-r2dbc-test</artifactId>

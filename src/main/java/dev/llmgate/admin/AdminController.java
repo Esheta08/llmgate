@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import dev.llmgate.cache.ResponseCache;
 import dev.llmgate.chaos.ChaosState;
 import dev.llmgate.chaos.Fault;
 import dev.llmgate.resilience.CircuitBreakers;
@@ -35,10 +36,24 @@ public class AdminController {
 
     private final CircuitBreakers breakers;
     private final ChaosState chaos;
+    private final ResponseCache cache;
 
-    public AdminController(CircuitBreakers breakers, ChaosState chaos) {
+    public AdminController(CircuitBreakers breakers, ChaosState chaos, ResponseCache cache) {
         this.breakers = breakers;
         this.chaos = chaos;
+        this.cache = cache;
+    }
+
+    /** Entries currently stored in each layer (-1 = that store is unreachable). */
+    @GetMapping("/cache")
+    public reactor.core.publisher.Mono<Map<String, Long>> cacheSizes() {
+        return cache.sizes().map(n -> Map.of("exact", n[0], "semantic", n[1]));
+    }
+
+    /** Empties both layers, e.g. after changing a system prompt's meaning or an embedding model. */
+    @DeleteMapping("/cache")
+    public reactor.core.publisher.Mono<Map<String, Long>> clearCache() {
+        return cache.clear().map(n -> Map.of("exactDeleted", n[0], "semanticDeleted", n[1]));
     }
 
     @GetMapping("/circuits")

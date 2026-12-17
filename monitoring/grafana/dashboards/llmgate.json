@@ -6,7 +6,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 3,
+  "version": 4,
   "refresh": "5s",
   "time": {
     "from": "now-30m",
@@ -546,7 +546,7 @@
       "id": 10,
       "type": "timeseries",
       "title": "Latency by model (p50 / p95)",
-      "description": "",
+      "description": "Model calls only: cache hits are excluded.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -563,7 +563,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.5, sum by (le, model) (rate(llmgate_request_latency_seconds_bucket{outcome=\"success\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.5, sum by (le, model) (rate(llmgate_request_latency_seconds_bucket{provider!=\"cache\",outcome=\"success\"}[$__rate_interval])))",
           "legendFormat": "p50 {{model}}",
           "refId": "A"
         },
@@ -572,7 +572,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, model) (rate(llmgate_request_latency_seconds_bucket{outcome=\"success\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le, model) (rate(llmgate_request_latency_seconds_bucket{provider!=\"cache\",outcome=\"success\"}[$__rate_interval])))",
           "legendFormat": "p95 {{model}}",
           "refId": "B"
         }
@@ -611,7 +611,7 @@
       "id": 11,
       "type": "timeseries",
       "title": "Time to first token by model (p50 / p95)",
-      "description": "",
+      "description": "Model calls only: cache hits are excluded.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -628,7 +628,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.5, sum by (le, model) (rate(llmgate_ttft_seconds_bucket[$__rate_interval])))",
+          "expr": "histogram_quantile(0.5, sum by (le, model) (rate(llmgate_ttft_seconds_bucket{provider!=\"cache\"}[$__rate_interval])))",
           "legendFormat": "p50 {{model}}",
           "refId": "A"
         },
@@ -637,7 +637,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, model) (rate(llmgate_ttft_seconds_bucket[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le, model) (rate(llmgate_ttft_seconds_bucket{provider!=\"cache\"}[$__rate_interval])))",
           "legendFormat": "p95 {{model}}",
           "refId": "B"
         }
@@ -926,7 +926,7 @@
         "h": 8,
         "w": 10,
         "x": 0,
-        "y": 53
+        "y": 74
       },
       "targets": [
         {
@@ -961,7 +961,7 @@
         "h": 8,
         "w": 14,
         "x": 10,
-        "y": 53
+        "y": 74
       },
       "targets": [
         {
@@ -973,7 +973,7 @@
           "rawQuery": true,
           "editorMode": "code",
           "refId": "A",
-          "rawSql": "SELECT created_at AS time, coalesce(model_id, requested_model) AS model, provider, stream, outcome, http_status AS status,\n  latency_ms, ttft_ms, prompt_tokens AS \"in\", completion_tokens AS \"out\", cost_usd, error_code, fallback_from, attempts, attempt_detail\nFROM request_log\nWHERE $__timeFilter(created_at)\nORDER BY created_at DESC\nLIMIT 100"
+          "rawSql": "SELECT created_at AS time, coalesce(model_id, requested_model) AS model, provider, stream, outcome, http_status AS status,\n  latency_ms, ttft_ms, prompt_tokens AS \"in\", completion_tokens AS \"out\", cost_usd, cache, cache_similarity, cost_saved_usd, error_code, fallback_from, attempts, attempt_detail\nFROM request_log\nWHERE $__timeFilter(created_at)\nORDER BY created_at DESC\nLIMIT 100"
         }
       ],
       "fieldConfig": {
@@ -1340,6 +1340,469 @@
         "graphMode": "none"
       },
       "id": 23
+    },
+    {
+      "type": "row",
+      "title": "Cache (Phase 5)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 53
+      },
+      "panels": [],
+      "id": 24
+    },
+    {
+      "type": "stat",
+      "title": "Cache hit rate",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 54
+      },
+      "description": "Share of successful requests answered from the cache (exact or semantic)",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "instant": true,
+          "expr": "100 * sum(increase(llmgate_requests_total{outcome=\"success\",cache=~\"hit-.*\"}[$__range])) / clamp_min(sum(increase(llmgate_requests_total{outcome=\"success\"}[$__range])), 1)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "id": 25
+    },
+    {
+      "type": "stat",
+      "title": "Saved by the cache (list price)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 54
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "instant": true,
+          "expr": "sum(increase(llmgate_cache_saved_usd_total[$__range]))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 4,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "id": 26
+    },
+    {
+      "type": "stat",
+      "title": "Cost reduction from caching",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 54
+      },
+      "description": "saved / (paid + saved)",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "instant": true,
+          "expr": "100 * sum(increase(llmgate_cache_saved_usd_total[$__range])) / clamp_min(sum(increase(llmgate_cache_saved_usd_total[$__range])) + sum(increase(llmgate_cost_usd_total[$__range])), 1e-12)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "id": 27
+    },
+    {
+      "type": "stat",
+      "title": "p50 latency: cache hit vs model call",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 54
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "instant": true,
+          "legendFormat": "hit",
+          "expr": "histogram_quantile(0.5, sum by (le) (increase(llmgate_request_latency_seconds_bucket{outcome=\"success\",provider=\"cache\"}[$__range])))"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "instant": true,
+          "legendFormat": "model",
+          "expr": "histogram_quantile(0.5, sum by (le) (increase(llmgate_request_latency_seconds_bucket{outcome=\"success\",provider!=\"cache\"}[$__range])))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "id": 28
+    },
+    {
+      "type": "timeseries",
+      "title": "Requests per second by cache result",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 58
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "legendFormat": "{{cache}}",
+          "expr": "sum by (cache) (rate(llmgate_requests_total{outcome=\"success\"}[$__rate_interval]))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "hit-exact"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "hit-semantic"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "miss"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 29
+    },
+    {
+      "type": "bargauge",
+      "title": "Similarity of nearest stored prompt (semantic lookups)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 58
+      },
+      "description": "Best match per semantic lookup, in percent. Hits need at least 88 (the threshold) and must pass the guards; a pile-up just below 88 would suggest the threshold is too strict.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "instant": true,
+          "format": "heatmap",
+          "legendFormat": "{{le}}",
+          "expr": "sum by (le) (increase(llmgate_cache_similarity_percent_bucket[$__range]))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "continuous-GrYlRd"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 30
+    },
+    {
+      "type": "timeseries",
+      "title": "Cache lookup time p95 by layer",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 58
+      },
+      "description": "What a lookup adds to every request; semantic includes computing the embedding",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "legendFormat": "{{layer}}",
+          "expr": "histogram_quantile(0.95, sum by (le, layer) (rate(llmgate_cache_lookup_seconds_bucket[$__rate_interval])))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 31
+    },
+    {
+      "type": "table",
+      "title": "Most reused semantic cache entries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 66
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT prompt, model_id AS model, hits, (answer->>'costUsd')::numeric * hits AS saved_usd, created_at, last_hit_at FROM semantic_cache WHERE expires_at > now() ORDER BY hits DESC, created_at DESC LIMIT 20"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "saved_usd"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 6
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      },
+      "id": 32
     }
   ],
   "annotations": {

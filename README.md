@@ -16,8 +16,8 @@ what to do when a provider fails (retries, circuit breaker, fallback), whether t
 | 2 | Streaming (SSE) for all providers | ✅ done |
 | 3 | Observability: request log (R2DBC), Prometheus, Grafana | ✅ done |
 | 4 | Reliability: retry, circuit breaker, fallback, chaos tests | ✅ done |
-| 5 | Exact cache (Redis) + semantic cache (pgvector) | ⏳ next |
-| 6 | Smart routing | |
+| 5 | Exact cache (Redis) + semantic cache (pgvector) | ✅ done |
+| 6 | Smart routing | ⏳ next |
 | 7 | API keys, token-bucket rate limits, budgets | |
 | 8 | PII redaction (optional) | |
 | 9 | Benchmarks, AWS deploy | |
@@ -53,8 +53,11 @@ Add `-i` to see the gateway's own headers:
 | `X-LLMGate-Fallback-From` | The model you asked for, if a fallback answered instead |
 | `X-LLMGate-Attempts` | Calls made, including retries and fallbacks |
 | `X-LLMGate-Cost-USD`, `X-LLMGate-Latency-Ms` | Non-streaming responses only |
+| `X-LLMGate-Cache` | `none`, `miss`, `refresh`, `hit-exact` or `hit-semantic` (see [Caching](#caching)) |
+| `X-LLMGate-Cache-Similarity` | Similarity of the nearest stored prompt, on semantic hits and on misses with a candidate |
+| `X-LLMGate-Cost-Saved-USD` | On cache hits: what the original model call cost |
 
-Send `X-LLMGate-Fallback: off` to pin a request to the model you asked for.
+Send `X-LLMGate-Fallback: off` to pin a request to the model you asked for, and `X-LLMGate-Cache: off | exact | refresh` to control the cache.
 
 ```bash
 curl -s localhost:8080/v1/models
@@ -318,6 +321,95 @@ curl -X DELETE localhost:8080/admin/chaos    # back to normal
 
 The Grafana dashboard has a **Resilience** row: circuit state per deployment over time, fallbacks per second (from → to, with the reason), calls by result (success, error, circuit_open, retry), and the share of requests answered by a fallback.
 
+## Caching
+
+Before any model is called, the gateway checks two cache layers:
+
+| Layer | Matches | Store | Lookup cost |
+|---|---|---|---|
+| **Exact** | Byte-identical requests: same model, messages, `temperature`, `top_p`, `max_tokens` (SHA-256 of them) | Redis, 24 h TTL | ~1 ms in Redis; p50 19 ms end to end |
+| **Semantic** | Single-turn prompts with the same meaning ("What is Docker?" / "Explain what Docker is.") | Postgres + pgvector, 24 h TTL | ~100 ms: a local embedding (`nomic-embed-text` on Ollama, ~30 ms) plus a vector search |
+
+A hit is sent as JSON or as a stream, whichever the client asked for. Its headers say `X-LLMGate-Provider: cache` and `X-LLMGate-Cache: hit-exact` or `hit-semantic`, with `X-LLMGate-Cache-Similarity` and `X-LLMGate-Cost-Saved-USD`.
+
+**What gets stored.** Only complete answers (`finish_reason: stop`) from the model that was asked for. A fallback model's answer is never stored as the requested model's. Answers are stored in the background after the response has been sent.
+
+**What never uses the cache:**
+- requests with `temperature` above 1.0 (the client wants variety)
+- requests sent with `X-LLMGate-Cache: off`
+- multi-turn conversations, for the semantic layer only: "and in Java?" means nothing without the turns before it
+
+The exact layer still applies to multi-turn conversations. `X-LLMGate-Cache: exact` turns off the semantic layer for one request, and `refresh` skips the lookup and replaces the stored answer.
+
+**The cache never breaks a request.** Every lookup has a timeout. If Redis, Postgres or the embedding model fails, the request counts as a miss (tested with a broken embedding model).
+
+### Making the semantic cache safe
+
+A semantic cache that serves the wrong answer is worse than no cache. A miss costs one model call; a wrong hit gives a user the answer to someone else's question. `scripts/cache_threshold_eval.py` scores 24 paraphrase pairs and 24 look-alike pairs that need different answers.
+
+| | Paraphrases served | Wrong answers |
+|---|---|---|
+| Similarity ≥ 0.88 only | 21/24 | **6/24** |
+| Similarity ≥ 0.88 only, with a shared "Answer in at most two sentences." | 24/24 | **15/24** |
+| Similarity ≥ 0.96 only, with longer shared boilerplate | 20/24 | 0/24 |
+| **Similarity ≥ 0.88 + both guards** (any of the three suffixes) | **18/24** | **0/24** |
+
+**Similarity thresholds alone don't hold up.** Shared text in the prompt, such as an app's standard instruction, pushes every score up. The lowest safe threshold moved from 0.92 with no suffix to 0.96 with a long one. Embeddings also barely notice a swapped word: "undo the last git **commit**" and "...git **push**" score 0.93. The live benchmark served exactly that wrong answer before the second guard below existed.
+
+So a stored answer is reused only if all three checks pass:
+1. **Cosine similarity ≥ 0.88**, against the top 3 nearest stored prompts for the same model, system prompt and settings.
+2. **Same numbers, names and quoted text** (`PromptGuard.key`, enforced in the SQL `WHERE` clause). This separates World War 1 from World War 2, USD from EUR, and French from Spanish.
+3. **Not a word swap** (`PromptGuard.isWordSwap`). The prompts are rejected if each has one or two content words the other lacks: commit/push, reverse/sort, autumn/spring. Real paraphrases usually reword more, or only add words. Shared boilerplate cancels out of a word comparison, so unlike a threshold this check doesn't drift.
+
+The guards cost about a quarter of the paraphrase hits (18/24 instead of 24/24). That's the intended trade.
+
+*Caveat:* the guards were designed on these 48 pairs. The live benchmark below adds 8 held-out trap pairs the rules never saw: `string→int` / `int→string`, delete/rename a git branch, LEFT/RIGHT JOIN, and CPU-bound/IO-bound.
+
+### Benchmark
+
+`scripts/cache_benchmark.py` sends 150 help-desk-style questions to `gpt-oss-20b`, one every 2 s. The traffic covers 30 intents, each asked in 1–3 phrasings, with Zipf popularity so a few questions are asked often and most rarely. Seven intent pairs are look-alike traps. Every cache hit is audited: if its answer was generated for a different intent, it counts as a wrong answer.
+
+Results on 17 Dec 2026, with real Groq and the cache cleared first (raw data in `results/`):
+
+| Run | Hit rate (exact + semantic) | Repeat questions served from cache | Wrong answers | Cost vs no cache | p50 latency: hit / miss |
+|---|---|---|---|---|---|
+| 1: similarity + number/name guard only | 81% (75 + 6) | 98% | **2** (git commit → push answer, then the same again via the exact layer) | −83% | 19 ms / 605 ms |
+| **2: + word-swap guard** | **78% (112 + 5)** | **94%** | **0 of 117 hits** | **−74%** | **18 ms / 729 ms** |
+| 3: same, during a Groq outage (free-tier 429s) | 35% (52 + 1) | 43% | 0 of 53 hits | −53% | 19 ms / 1.6 s |
+
+What the runs show:
+- **Run 1 is why the word-swap guard exists.** The wrong answer was then copied into the exact layer, which is how one bad match became two wrong answers.
+- **The hit rate depends on the traffic.** Here most requests repeat an earlier question word for word, so the exact layer does most of the work (112 of 117 hits). The semantic layer adds 5 hits, at about 4× the lookup cost of an exact hit but still about 9× faster than calling the model.
+- **Run 3 hit a real outage.** Three benchmarks in a row used up Groq's free-tier limit; the circuit opened and Gemini answered 69 requests. Fallback answers are not stored as `gpt-oss-20b`'s, so those questions missed again and again. Caching wrong-model answers would hide an outage behind stale answers; not caching them costs hit rate while a provider is down. A future option is to store fallback answers under the fallback model's own key.
+- After run 2, words with the same stem ("different"/"difference") stopped counting as a swap. On the eval pairs, that raised paraphrase hits from 17 to 18 of 24 with zero wrong answers. Run 3 used the final rules.
+
+### Operating the cache
+
+```bash
+curl localhost:8080/admin/cache            # entries per layer
+```
+
+```bash
+curl -X DELETE localhost:8080/admin/cache  # empty both layers (e.g. after changing a system prompt's meaning)
+```
+
+```bash
+python scripts/cache_threshold_eval.py --suffix " Answer in two sentences."   # re-tune with your app's prompts
+```
+
+The Grafana dashboard's **Cache** row shows:
+- hit rate and money saved
+- the cost reduction in percent
+- hit versus miss latency
+- requests by cache result
+- lookup time per layer
+- the distribution of nearest-match similarity (useful when tuning the threshold)
+- the most reused semantic entries
+
+Metrics: `llmgate_cache_lookups_total{layer,result}`, `llmgate_cache_rejected_total{reason}`, `llmgate_cache_similarity_percent`, `llmgate_cache_saved_usd_total`. `request_log` has `cache`, `cache_similarity` and `cost_saved_usd`.
+
+Changing the embedding model needs a migration (the column is `vector(768)`). Entries record which embedding model produced them, so lookups never compare vectors from different models.
+
 ## Code layout
 
 ```
@@ -328,7 +420,9 @@ src/main/java/dev/llmgate/
 ├── observability/       RequestTrace → RequestRecord → RequestObserver (GatewayMetrics + RequestLogWriter)
 ├── resilience/          FailoverExecutor (retry + breaker + fallback), CircuitBreakers, FirstToken, Attempt
 ├── chaos/               ChaosAdapter (fault-injecting wrapper), ChaosState, Fault
-├── admin/               /admin/circuits, /admin/chaos
+├── cache/               ResponseCache (exact → semantic → store), ExactCache (Redis), SemanticCache (pgvector),
+│                        PromptGuard (number/name + word-swap checks), OllamaEmbedder, CacheKeys
+├── admin/               /admin/circuits, /admin/chaos, /admin/cache
 ├── provider/            ProviderAdapter interface, ProviderException, ProviderErrors (status mapping)
 │   ├── ollama/          OpenAI ⇄ Ollama /api/chat
 │   ├── openai/          OpenAI-compatible providers (Groq): no translation needed
@@ -337,14 +431,17 @@ src/main/java/dev/llmgate/
 └── config/              GatewayProperties (llmgate.* in application.yml), ProvidersConfig (adapter beans)
 ```
 
-### How a request flows today (Phase 4)
+### How a request flows today (Phase 5)
 
 ```
 client ─▶ ChatController ─▶ ChatService ─▶ ModelRegistry.resolveChain(model) = [model, fallback 1, fallback 2]
-                                       ─▶ FailoverExecutor: for each model: circuit open? skip
+                                       ─▶ ResponseCache: Redis exact key? ─▶ hit: answer now (provider "cache")
+                                                         embed prompt ─▶ pgvector top 3 + guards? ─▶ hit: answer now
+                                       ─▶ (miss) FailoverExecutor: for each model: circuit open? skip
                                               └─ adapter.complete / adapter.stream (+ FirstToken) ─▶ Ollama / Groq / Gemini
                                                  transient error → retry once │ 429 / still failing → next model
        ◀─ OpenAI JSON + X-LLMGate-* headers, or SSE chunks + stats comment + [DONE]
+                     │ complete answer from the model asked for ─▶ stored in Redis + pgvector (background)
                      │ when the request ends, however it ends (once)
                      ▼
               RequestObserver ─▶ Prometheus metrics (in memory, scraped every 5 s) ─▶ Grafana

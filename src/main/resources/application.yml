@@ -6,6 +6,11 @@ spring:
     url: ${DB_R2DBC_URL:r2dbc:postgresql://localhost:5432/llmgate}
     username: ${DB_USER:llmgate}
     password: ${DB_PASSWORD:llmgate}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 500ms        # a cache that is slow is worse than no cache: give up and call the model
   flyway:
     url: ${DB_JDBC_URL:jdbc:postgresql://localhost:5432/llmgate}
     user: ${DB_USER:llmgate}
@@ -37,6 +42,32 @@ llmgate:
       slow-call-rate-threshold: 80   # open when 80% are slow (Gemini taking 50 s is an outage too)
       open-duration: 30s             # then fail fast for 30 s before trying again
       half-open-calls: 2             # trial calls that decide whether to close again
+
+  # Response cache, checked before any model is called. Two layers:
+  #   exact    - Redis, keyed by a hash of (model, messages, sampling settings). Same request = same answer.
+  #   semantic - pgvector: a single-turn prompt whose meaning matches an earlier one gets that earlier
+  #              answer, if: cosine similarity of embeddings >= threshold, AND same numbers/names/quoted text,
+  #              AND the prompts don't differ by a 1-2 word swap ("undo git commit" vs "undo git push").
+  # Only full answers (finish_reason "stop") from the model that was asked for are stored, never a
+  # fallback's. Clients can send "X-LLMGate-Cache: off | exact | refresh" per request.
+  cache:
+    enabled: ${LLMGATE_CACHE_ENABLED:true}
+    max-temperature: 1.0           # above this the client wants variety: don't serve or store cached answers
+    exact:
+      ttl: 24h
+      timeout: 100ms               # Redis lookups slower than this count as a miss
+    semantic:
+      enabled: true
+      # Chosen with scripts/cache_threshold_eval.py. Similarity alone needed 0.92-0.96 depending on how much
+      # shared boilerplate the prompts carry (it pushes every score up). With the word-swap check doing the
+      # look-alike filtering, 0.80-0.88 all gave zero wrong answers with or without boilerplate; 0.88 keeps margin.
+      threshold: 0.88
+      ttl: 24h
+      embedding-model: nomic-embed-text   # local, via Ollama; 768 dimensions (the column size in V3)
+      query-prefix: "search_query: "      # nomic-embed-text expects a task prefix
+      max-prompt-chars: 2000              # longer prompts are rarely repeated; skip the embedding cost
+      embed-timeout: 2s
+      purge-interval: 10m                 # delete expired rows this often
 
   # Fault injection for outage experiments (PUT /admin/chaos/{provider}). Never enable in production.
   chaos:

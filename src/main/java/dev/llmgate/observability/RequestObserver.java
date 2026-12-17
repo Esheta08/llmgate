@@ -22,10 +22,12 @@ public class RequestObserver {
         try {
             metrics.record(r);
             writer.offer(r);
-            log.info("request id={} model={} provider={} stream={} outcome={} status={} latency_ms={} ttft_ms={} tokens={}/{} cost_usd={}{}{}",
+            log.info("request id={} model={} provider={} stream={} outcome={} status={} latency_ms={} ttft_ms={} tokens={}/{} cost_usd={} cache={}{}{}",
                     r.id(), r.modelId() == null ? r.requestedModel() : r.modelId(), r.provider(), r.stream(),
                     r.outcome().label(), r.httpStatus(), r.latencyMs(), r.ttftMs(), r.promptTokens(),
-                    r.completionTokens(), r.costUsd(), r.errorCode() == null ? "" : " error=" + r.errorCode(),
+                    r.completionTokens(), r.costUsd(),
+                    r.cacheSimilarity() == null ? r.cache() : r.cache() + String.format(java.util.Locale.ROOT, "(%.3f)", r.cacheSimilarity()),
+                    r.errorCode() == null ? "" : " error=" + r.errorCode(),
                     r.attempts() > 1 ? " attempts=[" + r.attemptDetail() + "]" : "");
         } catch (RuntimeException e) {
             // Observability must never break the request it is observing.

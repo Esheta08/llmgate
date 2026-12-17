@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 
 import dev.llmgate.api.dto.ChatCompletionRequest;
 import dev.llmgate.api.dto.Usage;
+import dev.llmgate.cache.CachedAnswer;
 import dev.llmgate.provider.ProviderException;
 import dev.llmgate.resilience.Attempt;
 import dev.llmgate.routing.ModelRoute;
@@ -38,6 +39,10 @@ public final class RequestTrace {
     private final java.util.concurrent.atomic.AtomicBoolean finished = new java.util.concurrent.atomic.AtomicBoolean();
     /** Set when a failure names a provider before any route was chosen (e.g. "groq has no API key"). */
     private String failedProvider;
+    private String cache = "none";
+    private Double cacheSimilarity;
+    /** Set on a cache hit: the request was answered without calling any model. */
+    private CachedAnswer cachedAnswer;
 
     public RequestTrace(ChatCompletionRequest request) {
         this.requestedModel = request.model();
@@ -66,6 +71,27 @@ public final class RequestTrace {
     public void usage(Usage usage, Double costUsd) {
         this.usage = usage;
         this.costUsd = costUsd;
+    }
+
+    /** What the cache did: none, miss, refresh, hit-exact, hit-semantic. */
+    public void cache(String status, Double similarity) {
+        this.cache = status;
+        this.cacheSimilarity = similarity;
+    }
+
+    /** Answered from the cache: free, no attempts, and the saving is what the original call cost. */
+    public void cacheHit(CachedAnswer answer) {
+        this.cachedAnswer = answer;
+        this.finishReason = answer.finishReason();
+        this.costUsd = 0.0;
+    }
+
+    public String cache() {
+        return cache;
+    }
+
+    public Double cacheSimilarity() {
+        return cacheSimilarity;
     }
 
     public void finishReason(String finishReason) {
@@ -126,6 +152,13 @@ public final class RequestTrace {
         if (errorMessage != null && errorMessage.length() > MAX_ERROR_MESSAGE) {
             errorMessage = errorMessage.substring(0, MAX_ERROR_MESSAGE) + "...";
         }
+        if (cachedAnswer != null) {
+            CachedAnswer a = cachedAnswer;
+            return new RequestRecord(id, createdAt, null, requestedModel, a.modelId(), isCatalog(primary),
+                    "cache", a.upstreamModel(), stream, outcome, status, errorCode, errorMessage, finishReason,
+                    null, null, BigDecimal.ZERO, elapsedMs(), ttftMs, cache, 0, null, null, cacheSimilarity,
+                    a.costUsd() == null ? null : BigDecimal.valueOf(a.costUsd()));
+        }
         // When everything failed there is no serving route: describe the last model tried.
         ModelRoute shown = route != null ? route : attempts.isEmpty() ? null : attempts.get(attempts.size() - 1).route();
         return new RequestRecord(
@@ -134,7 +167,7 @@ public final class RequestTrace {
                 null,
                 requestedModel,
                 shown == null ? null : shown.modelId(),
-                shown != null && shown.pricing() != null && shown.pricing().id().equals(shown.modelId()),
+                isCatalog(shown),
                 shown != null ? shown.provider().name() : failedProvider != null ? failedProvider : "gateway",
                 shown == null ? null : shown.upstreamModel(),
                 stream,
@@ -148,9 +181,15 @@ public final class RequestTrace {
                 costUsd == null ? null : BigDecimal.valueOf(costUsd),
                 elapsedMs(),
                 ttftMs,
-                "none",
+                cache,
                 Math.max(1, attempts.size()),
                 fallbackFrom(),
-                attempts.isEmpty() ? null : attempts.stream().map(Attempt::describe).collect(Collectors.joining(", ")));
+                attempts.isEmpty() ? null : attempts.stream().map(Attempt::describe).collect(Collectors.joining(", ")),
+                cacheSimilarity,
+                null);
+    }
+
+    private static boolean isCatalog(ModelRoute r) {
+        return r != null && r.pricing() != null && r.pricing().id().equals(r.modelId());
     }
 }

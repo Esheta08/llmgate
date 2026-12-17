@@ -28,7 +28,9 @@ public record RequestRecord(
         String cache,
         int attempts,
         String fallbackFrom,
-        String attemptDetail) {
+        String attemptDetail,
+        Double cacheSimilarity,
+        BigDecimal costSavedUsd) {
 
     public enum Outcome {
         SUCCESS, ERROR, STREAM_ERROR, CLIENT_DISCONNECT;
@@ -36,5 +38,9 @@ public record RequestRecord(
         public String label() {
             return name().toLowerCase();
         }
+    }
+
+    public boolean cacheHit() {
+        return cache != null && cache.startsWith("hit-");
     }
 }

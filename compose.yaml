@@ -14,12 +14,15 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       DB_R2DBC_URL: r2dbc:postgresql://postgres:5432/llmgate
       DB_JDBC_URL: jdbc:postgresql://postgres:5432/llmgate
+      REDIS_HOST: redis
       # Local experiments only: lets scripts/outage_experiment.py break providers on purpose.
       LLMGATE_CHAOS_ENABLED: "true"
     depends_on:
       ollama-pull:
         condition: service_completed_successfully
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8080 && printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q UP <&3'"]
@@ -46,16 +49,19 @@ services:
     image: ollama/ollama:latest
     environment:
       OLLAMA_HOST: ollama:11434
-      MODELS: ${OLLAMA_MODELS:-llama3.2:1b}
+      # llama3.2:1b answers; nomic-embed-text turns prompts into vectors for the semantic cache.
+      MODELS: ${OLLAMA_MODELS:-llama3.2:1b nomic-embed-text}
     entrypoint: ["/bin/sh", "-c", "for m in $$MODELS; do echo pulling $$m; ollama pull $$m || exit 1; done"]
     depends_on:
       ollama:
         condition: service_healthy
     restart: "no"
 
-  # Used from Phase 5 (exact cache) and Phase 7 (rate limits).
+  # Exact-match cache (Phase 5) and, later, rate limits (Phase 7).
   redis:
     image: redis:7-alpine
+    # Bounded memory; when full, evict the least recently used keys that have a TTL (every cache entry has one).
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
     ports:
       - "6379:6379"
     healthcheck:

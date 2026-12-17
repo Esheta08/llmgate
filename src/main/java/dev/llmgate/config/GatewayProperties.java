@@ -14,13 +14,36 @@ public record GatewayProperties(
         Map<String, Provider> providers,
         List<ModelEntry> models,
         RequestLog requestLog,
-        Resilience resilience) {
+        Resilience resilience,
+        Cache cache) {
 
     public GatewayProperties {
         providers = providers == null ? Map.of() : providers;
         models = models == null ? List.of() : models;
         requestLog = requestLog == null ? new RequestLog(10_000, 200, Duration.ofMillis(500)) : requestLog;
         resilience = resilience == null ? Resilience.DEFAULTS : resilience;
+        cache = cache == null ? new Cache(false, 1.0, null, null) : cache;
+    }
+
+    /** The response cache (see application.yml). */
+    public record Cache(boolean enabled, double maxTemperature, Exact exact, Semantic semantic) {
+
+        public Cache {
+            exact = exact == null ? new Exact(Duration.ofHours(24), Duration.ofMillis(100)) : exact;
+            semantic = semantic == null ? new Semantic(false, 0.88, Duration.ofHours(24), "nomic-embed-text",
+                    "search_query: ", 2000, Duration.ofSeconds(2), Duration.ofMinutes(10)) : semantic;
+        }
+
+        public record Exact(Duration ttl, Duration timeout) {
+        }
+
+        public record Semantic(boolean enabled, double threshold, Duration ttl, String embeddingModel,
+                String queryPrefix, int maxPromptChars, Duration embedTimeout, Duration purgeInterval) {
+
+            public Semantic {
+                queryPrefix = queryPrefix == null ? "" : queryPrefix;
+            }
+        }
     }
 
     /** Retries and circuit breakers (see application.yml for what each number means). */

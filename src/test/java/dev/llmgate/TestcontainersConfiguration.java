@@ -5,6 +5,7 @@ import java.time.Duration;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -21,9 +22,19 @@ public class TestcontainersConfiguration {
             .withStartupAttempts(3)
             .withStartupTimeout(Duration.ofMinutes(2));
 
+    private static final GenericContainer<?> REDIS = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
+            .withExposedPorts(6379)
+            .withStartupAttempts(3);
+
     @Bean
     @ServiceConnection
     PostgreSQLContainer postgresContainer() {
         return POSTGRES;
+    }
+
+    @Bean
+    @ServiceConnection(name = "redis")
+    GenericContainer<?> redisContainer() {
+        return REDIS;
     }
 }
