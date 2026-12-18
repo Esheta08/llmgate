@@ -25,6 +25,14 @@ llmgate:
   # Only for showing costs in rupees; prices below are in USD.
   usd-to-inr: 88.0
 
+  # Who may call, and how much. Keys are created with POST /admin/keys (see README).
+  access:
+    enabled: ${LLMGATE_ACCESS_ENABLED:true}   # false = no keys, no limits, open /admin: only on your own machine
+    admin-key: ${LLMGATE_ADMIN_KEY:}          # empty = /admin is closed
+    key-cache-ttl: 30s                        # how long another instance may still accept a key revoked here
+    redis-timeout: 200ms
+    default-answer-tokens: 1000               # reserved per request when the client sends no max_tokens
+
   resilience:
     retry:
       # Retries on the SAME model, only for transient failures (5xx, timeout, connection lost).

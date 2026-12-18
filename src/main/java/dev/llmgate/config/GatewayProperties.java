@@ -16,7 +16,8 @@ public record GatewayProperties(
         RequestLog requestLog,
         Resilience resilience,
         Cache cache,
-        Routing routing) {
+        Routing routing,
+        Access access) {
 
     public GatewayProperties {
         providers = providers == null ? Map.of() : providers;
@@ -24,7 +25,25 @@ public record GatewayProperties(
         requestLog = requestLog == null ? new RequestLog(10_000, 200, Duration.ofMillis(500)) : requestLog;
         resilience = resilience == null ? Resilience.DEFAULTS : resilience;
         routing = routing == null ? new Routing(null) : routing;
+        access = access == null ? new Access(false, null, null, null, 0) : access;
         cache = cache == null ? new Cache(false, 1.0, null, null) : cache;
+    }
+
+    /** API keys, rate limits and budgets (see application.yml). */
+    public record Access(boolean enabled, String adminKey, Duration keyCacheTtl, Duration redisTimeout,
+            int defaultAnswerTokens) {
+
+        public Access {
+            keyCacheTtl = keyCacheTtl == null ? Duration.ofSeconds(30) : keyCacheTtl;
+            redisTimeout = redisTimeout == null ? Duration.ofMillis(200) : redisTimeout;
+            defaultAnswerTokens = defaultAnswerTokens <= 0 ? 1000 : defaultAnswerTokens;
+        }
+
+        /** Keeps the admin key out of logs. */
+        @Override
+        public String toString() {
+            return "Access[enabled=" + enabled + "]";
+        }
     }
 
     /** Model "auto": catalog ids from cheapest to strongest. Empty = "auto" is not offered. */

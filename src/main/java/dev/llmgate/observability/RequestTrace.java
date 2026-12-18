@@ -12,6 +12,10 @@ import dev.llmgate.api.dto.Usage;
 import dev.llmgate.cache.CachedAnswer;
 import dev.llmgate.provider.ProviderException;
 import dev.llmgate.resilience.Attempt;
+import dev.llmgate.access.AccessException;
+import dev.llmgate.access.ApiKey;
+import dev.llmgate.access.Limits;
+import dev.llmgate.access.Reservation;
 import dev.llmgate.routing.ModelRoute;
 import dev.llmgate.routing.RoutePlan;
 
@@ -50,10 +54,63 @@ public final class RequestTrace {
     private double discardedUsd;
     private int discardedPrompt;
     private int discardedCompletion;
+    private ApiKey apiKey;
+    private Reservation reservation;
+    private Limits limits = Limits.NONE;
+    private long outputChars;
 
-    public RequestTrace(ChatCompletionRequest request) {
+    public RequestTrace(ChatCompletionRequest request, ApiKey apiKey) {
+        this.apiKey = apiKey;
         this.requestedModel = request.model();
         this.stream = request.isStream();
+    }
+
+    public void limits(Limits limits) {
+        this.limits = limits;
+    }
+
+    public Limits limits() {
+        return limits;
+    }
+
+    /** Set once tokens and budget were reserved for a model call; must be settled when the request ends. */
+    public void reservation(Reservation reservation) {
+        this.reservation = reservation;
+        this.limits = reservation.limits();
+    }
+
+    public Reservation reservation() {
+        return reservation;
+    }
+
+    /** Length of streamed text so far: the basis for an estimate if the stream ends before the usage arrives. */
+    public void output(int chars) {
+        outputChars += chars;
+    }
+
+    /**
+     * Tokens of the last model call: the provider's own count or, when the request was cut short before that
+     * arrived, an estimate. Null for a failed call. Without the estimate, hanging up early would be free.
+     */
+    public Usage billableUsage(RequestRecord.Outcome outcome) {
+        if (usage != null || outcome == RequestRecord.Outcome.ERROR || reservation == null) {
+            return usage;
+        }
+        int answer = (int) (outputChars / 4);
+        return new Usage(reservation.promptTokens(), answer, reservation.promptTokens() + answer);
+    }
+
+    /** The model that answered or, if none had started to, the one asked first. */
+    public ModelRoute billableRoute() {
+        return route != null ? route : primary;
+    }
+
+    public int discardedTokens() {
+        return discardedPrompt + discardedCompletion;
+    }
+
+    public double discardedUsd() {
+        return discardedUsd;
     }
 
     public void route(ModelRoute route) {
@@ -157,6 +214,9 @@ public final class RequestTrace {
     public RequestRecord failure(Throwable e) {
         if (e instanceof ProviderException p) {
             failedProvider = p.provider();
+            if (p instanceof AccessException) {
+                return build(RequestRecord.Outcome.REJECTED, p.status().value(), p.openAiCode(), p.getMessage());
+            }
             return build(RequestRecord.Outcome.ERROR, p.status().value(), p.openAiCode(), p.getMessage());
         }
         return build(RequestRecord.Outcome.ERROR, 500, "internal_error", String.valueOf(e));
@@ -184,7 +244,7 @@ public final class RequestTrace {
         }
         if (cachedAnswer != null) {
             CachedAnswer a = cachedAnswer;
-            return new RequestRecord(id, createdAt, null, requestedModel, a.modelId(), isCatalog(primary),
+            return new RequestRecord(id, createdAt, apiKey == null ? null : apiKey.id(), requestedModel, a.modelId(), isCatalog(primary),
                     "cache", a.upstreamModel(), stream, outcome, status, errorCode, errorMessage, finishReason,
                     null, null, BigDecimal.ZERO, elapsedMs(), ttftMs, cache, 0, null, null, cacheSimilarity,
                     a.costUsd() == null ? null : BigDecimal.valueOf(a.costUsd()), null);
@@ -194,7 +254,7 @@ public final class RequestTrace {
         return new RequestRecord(
                 id,
                 createdAt,
-                null,
+                apiKey == null ? null : apiKey.id(),
                 requestedModel,
                 shown == null ? null : shown.modelId(),
                 isCatalog(shown),

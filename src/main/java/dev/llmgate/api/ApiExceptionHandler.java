@@ -10,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebInputException;
 
 import dev.llmgate.api.dto.ErrorResponse;
+import dev.llmgate.access.AccessException;
 import dev.llmgate.provider.ProviderException;
 
 /** Turns every failure into OpenAI's error JSON, so client SDKs raise their normal exceptions. */
@@ -31,6 +32,20 @@ public class ApiExceptionHandler {
     ResponseEntity<ErrorResponse> badInput(ServerWebInputException e) {
         return ResponseEntity.badRequest()
                 .body(ErrorResponse.of("Could not parse request body: " + e.getReason(), "invalid_request_error", null));
+    }
+
+    /** Rate limit or budget: the client is told how long to wait, in the headers OpenAI SDKs read. */
+    @ExceptionHandler(AccessException.class)
+    ResponseEntity<ErrorResponse> access(AccessException e) {
+        log.debug("rejected: {}", e.getMessage());
+        return ResponseEntity.status(e.status()).headers(h -> {
+            e.limits().writeTo(h);
+            if (e.retryAfterSeconds() != null) {
+                h.set("Retry-After", e.retryAfterSeconds().toString());
+            } else {
+                h.set("x-should-retry", "false"); // OpenAI SDKs otherwise retry every 429
+            }
+        }).body(ErrorResponse.of(e.getMessage(), e.openAiType(), e.openAiCode()));
     }
 
     @ExceptionHandler(ProviderException.class)

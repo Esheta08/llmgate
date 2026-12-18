@@ -39,7 +39,9 @@ public record RequestRecord(
     }
 
     public enum Outcome {
-        SUCCESS, ERROR, STREAM_ERROR, CLIENT_DISCONNECT;
+        SUCCESS, ERROR, STREAM_ERROR, CLIENT_DISCONNECT,
+        /** Turned away by the gateway itself (rate limit, budget). Not an error of the service. */
+        REJECTED;
 
         public String label() {
             return name().toLowerCase();

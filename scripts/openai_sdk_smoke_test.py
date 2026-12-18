@@ -10,9 +10,11 @@ import time
 
 from openai import OpenAI, NotFoundError
 
+from gateway_auth import api_key
+
 client = OpenAI(
     base_url=os.getenv("LLMGATE_URL", "http://localhost:8080/v1"),
-    api_key="not-needed-yet",  # API keys arrive in Phase 7
+    api_key=api_key(),  # sent as "Authorization: Bearer ..."
 )
 model = os.getenv("LLMGATE_MODEL", "llama3.2:1b")  # try gpt-oss-20b, gemini-flash-lite
 

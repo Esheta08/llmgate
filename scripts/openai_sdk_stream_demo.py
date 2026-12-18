@@ -11,7 +11,9 @@ import time
 
 from openai import OpenAI
 
-client = OpenAI(base_url=os.getenv("LLMGATE_URL", "http://localhost:8080/v1"), api_key="not-needed-yet")
+from gateway_auth import api_key
+
+client = OpenAI(base_url=os.getenv("LLMGATE_URL", "http://localhost:8080/v1"), api_key=api_key())
 model = os.getenv("LLMGATE_MODEL", "llama3.2:1b")
 
 start = time.perf_counter()

@@ -18,8 +18,8 @@ what to do when a provider fails (retries, circuit breaker, fallback), whether t
 | 4 | Reliability: retry, circuit breaker, fallback, chaos tests | ✅ done |
 | 5 | Exact cache (Redis) + semantic cache (pgvector) | ✅ done |
 | 6 | Smart routing: `model: "auto"` | ✅ done |
-| 7 | API keys, token-bucket rate limits, budgets | ⏳ next |
-| 8 | PII redaction (optional) | |
+| 7 | API keys, token-bucket rate limits, budgets | ✅ done |
+| 8 | PII redaction (optional) | ⏳ next |
 | 9 | Benchmarks, AWS deploy | |
 
 ## Run it
@@ -37,10 +37,22 @@ docker compose up -d --build --wait gateway redis postgres prometheus grafana
 | Prometheus | http://localhost:9090 |
 | Postgres (`request_log`) | `docker compose exec postgres psql -U llmgate` |
 
+The gateway needs an admin key in `.env` before it starts, as `LLMGATE_ADMIN_KEY` (make one with `openssl rand -hex 24`). Then create your first API key. This saves it in `.env` for the scripts:
+
+```bash
+python3 scripts/gateway_auth.py
+```
+
+Load both keys into your shell:
+
+```bash
+set -a; source .env; set +a
+```
+
 Then try it:
 
 ```bash
-curl -s localhost:8080/v1/chat/completions -H 'Content-Type: application/json' \
+curl -s localhost:8080/v1/chat/completions -H "Authorization: Bearer $LLMGATE_API_KEY" -H 'Content-Type: application/json' \
   -d '{"model":"gpt-oss-20b","messages":[{"role":"user","content":"Say hi in 5 words"}]}'
 ```
 
@@ -61,7 +73,7 @@ Add `-i` to see the gateway's own headers:
 Send `X-LLMGate-Fallback: off` to pin a request to the model you asked for, and `X-LLMGate-Cache: off | exact | refresh` to control the cache.
 
 ```bash
-curl -s localhost:8080/v1/models
+curl -s localhost:8080/v1/models -H "Authorization: Bearer $LLMGATE_API_KEY"
 ```
 
 With the official OpenAI SDK, which is the drop-in test:
@@ -73,7 +85,7 @@ pip install openai && LLMGATE_MODEL=gpt-oss-20b python scripts/openai_sdk_smoke_
 Streaming, token by token:
 
 ```bash
-curl -N localhost:8080/v1/chat/completions -H 'Content-Type: application/json' \
+curl -N localhost:8080/v1/chat/completions -H "Authorization: Bearer $LLMGATE_API_KEY" -H 'Content-Type: application/json' \
   -d '{"model":"gpt-oss-20b","stream":true,"messages":[{"role":"user","content":"Count to 10"}]}'
 ```
 
@@ -117,6 +129,60 @@ This needs Java 17+, Ollama on `localhost:11434` and Postgres on `localhost:5432
 ```
 
 The tests use fake providers, so they need no model or API keys. They do need Docker running, because they start a real Postgres container with Testcontainers.
+
+## Access: keys, limits, budgets
+
+Every request needs an API key, sent the way OpenAI SDKs send theirs (`Authorization: Bearer llmg_...`, so just set `api_key`). `/admin/*` needs the admin key. Only `/actuator/*` is open, for health checks and Prometheus: keep it off the public internet.
+
+```bash
+curl localhost:8080/admin/keys -H "Authorization: Bearer $LLMGATE_ADMIN_KEY" -H 'Content-Type: application/json' -d '{"name":"my-app","rpm":60,"tpm":20000,"monthlyBudgetUsd":5}'
+```
+
+The answer contains the key, once. Only its SHA-256 is stored.
+
+| Endpoint | What it does |
+|---|---|
+| `POST /admin/keys` | Create a key. Leave a limit out for "no limit". |
+| `GET /admin/keys` | All keys with this month's requests, tokens and spending |
+| `PUT /admin/keys/{id}/limits` | Replace all three limits |
+| `DELETE /admin/keys/{id}` | Revoke: at once on this instance, within 30 s on others |
+| `GET /v1/usage` | The calling key's own limits and usage |
+
+| Limit | How it works | When it is reached |
+|---|---|---|
+| `rpm`: requests per minute | Token bucket; cache hits count too | 429 `rate_limit_exceeded` with `Retry-After` |
+| `tpm`: LLM tokens per minute | Token bucket. The estimate (prompt + `max_tokens`) is taken before the call and corrected to the real usage after | same |
+| `monthlyBudgetUsd` | The worst-case cost is held before the call and swapped for the real cost after. Resets on the 1st, UTC | 429 `insufficient_quota`. Cache hits and free local models keep working |
+
+Responses carry OpenAI's `x-ratelimit-limit-*` and `x-ratelimit-remaining-*` headers.
+
+**Why reserve first?** If costs were only added afterwards, parallel requests would all see "budget left" and overspend together. Buckets and holds are changed by Lua scripts, which Redis runs atomically, so this also works across several gateway instances.
+
+**Other cases covered:**
+- Hanging up mid-stream is charged, from an estimate of the text sent so far.
+- A key with a budget can't use a model that has no price.
+- If a gateway crashes mid-request, its hold expires after 15 minutes.
+- **Redis down:** rate limits are skipped, but budgets are checked in Postgres. If that is down too, keys with a budget get a 503.
+- **Postgres down:** keys used recently keep working from memory.
+
+**Limits of this design:**
+- A budget can be exceeded slightly when an answer is longer than reserved. That happens if the client sends no `max_tokens` (1,000 is assumed) or the prompt has many more tokens than characters / 4, as in non-English text.
+- Near the end of a budget, a request may be refused although its real cost would have fitted.
+- Cached answers are shared between keys. That suits several apps of one organisation; separate customers would need separate caches.
+
+### Checked live
+
+`python3 scripts/limits_demo.py` creates temporary keys and tests them under load:
+
+| Check | Result |
+|---|---|
+| 300 parallel requests, `rpm` 50 | exactly 50 answered, 250 refused, in 0.4 s |
+| Cost of the request limit, 200 cache hits each way | p50 2.2 ms without limits, 2.5 ms with |
+| 12 parallel paid requests, budget $0.0005 | 6 answered, 6 refused; $0.00030 spent |
+
+The 6 refused requests would in fact have fitted: 200 answer tokens were reserved for each, and most used fewer. The latency row covers cache hits only. A model call adds one more Redis script, which wasn't timed.
+
+The Grafana **Access** row shows refusals by reason and each key's spending against its budget. Metrics: `llmgate_rejected_total{reason}`, `llmgate_limiter_errors_total`, `llmgate_usage_lost_total`. Refused requests have outcome `rejected` in `request_log`, so they don't count as errors.
 
 ## Models
 
@@ -303,7 +369,7 @@ What the numbers mean:
 With `LLMGATE_CHAOS_ENABLED=true` (which compose sets), faults can be injected into any provider at runtime. The failures look exactly like real ones to the retry and failover code.
 
 ```bash
-curl -X PUT localhost:8080/admin/chaos/groq -H 'Content-Type: application/json' -d '{"errorRate":1.0,"status":503}'
+curl -X PUT localhost:8080/admin/chaos/groq -H "Authorization: Bearer $LLMGATE_ADMIN_KEY" -H 'Content-Type: application/json' -d '{"errorRate":1.0,"status":503}'
 ```
 
 Other faults:
@@ -312,14 +378,14 @@ Other faults:
 - `{"streamErrorRate":1,"streamErrorAfter":1}` for a stream that breaks off
 
 ```bash
-curl localhost:8080/admin/circuits           # breaker state per deployment
+curl localhost:8080/admin/circuits -H "Authorization: Bearer $LLMGATE_ADMIN_KEY"           # breaker state per deployment
 ```
 
 ```bash
-curl -X DELETE localhost:8080/admin/chaos    # back to normal
+curl -X DELETE localhost:8080/admin/chaos -H "Authorization: Bearer $LLMGATE_ADMIN_KEY"    # back to normal
 ```
 
-`/admin/*` has no authentication until Phase 7. Don't expose port 8080 publicly.
+`/admin/*` needs the admin key (see [Access](#access-keys-limits-budgets)).
 
 The Grafana dashboard has a **Resilience** row: circuit state per deployment over time, fallbacks per second (from → to, with the reason), calls by result (success, error, circuit_open, retry), and the share of requests answered by a fallback.
 
@@ -446,11 +512,11 @@ What the runs show:
 ### Operating the cache
 
 ```bash
-curl localhost:8080/admin/cache            # entries per layer
+curl localhost:8080/admin/cache -H "Authorization: Bearer $LLMGATE_ADMIN_KEY"            # entries per layer
 ```
 
 ```bash
-curl -X DELETE localhost:8080/admin/cache  # empty both layers (e.g. after changing a system prompt's meaning)
+curl -X DELETE localhost:8080/admin/cache -H "Authorization: Bearer $LLMGATE_ADMIN_KEY"  # empty both layers (e.g. after changing a system prompt's meaning)
 ```
 
 ```bash
@@ -476,6 +542,7 @@ Changing the embedding model needs a migration (the column is `vector(768)`). En
 src/main/java/dev/llmgate/
 ├── api/                 ChatController (/v1/*), ChatService (the pipeline), ApiExceptionHandler, dto/
 ├── routing/             ModelRegistry: "model" → RoutePlan (the "auto" ladder, fallbacks, prices)
+├── access/              AccessFilter (who), UsageLimiter (how much: Redis scripts), ApiKeyStore, KeyController
 ├── cost/                CostCalculator
 ├── observability/       RequestTrace → RequestRecord → RequestObserver (GatewayMetrics + RequestLogWriter)
 ├── resilience/          FailoverExecutor (retry + breaker + fallback), CircuitBreakers, FirstToken, Attempt
@@ -491,13 +558,16 @@ src/main/java/dev/llmgate/
 └── config/              GatewayProperties (llmgate.* in application.yml), ProvidersConfig (adapter beans)
 ```
 
-### How a request flows today (Phase 6)
+### How a request flows today (Phase 7)
 
 ```
-client ─▶ ChatController ─▶ ChatService ─▶ ModelRegistry.plan(model) = [model or "auto" ladder, then fallbacks]
+client ─▶ AccessFilter (API key?) ─▶ ChatController ─▶ ChatService
+                                       ─▶ UsageLimiter.admit: requests per minute
+                                       ─▶ ModelRegistry.plan(model) = [model or "auto" ladder, then fallbacks]
                                        ─▶ ResponseCache: Redis exact key? ─▶ hit: answer now (provider "cache")
                                                          embed prompt ─▶ pgvector top 3 + guards? ─▶ hit: answer now
-                                       ─▶ (miss) FailoverExecutor: for each model: circuit open? skip
+                                       ─▶ (miss) UsageLimiter.reserve: tokens per minute, budget
+                                       ─▶ FailoverExecutor: for each model: circuit open? skip
                                               └─ adapter.complete / adapter.stream (+ FirstToken) ─▶ Ollama / Groq / Gemini
                                                  transient error → retry once │ 429 / still failing → next model
                                                  "auto" and an empty answer → next model in the ladder
@@ -509,7 +579,7 @@ client ─▶ ChatController ─▶ ChatService ─▶ ModelRegistry.plan(model)
                               ─▶ bounded queue ─▶ batch insert every 500 ms ─▶ Postgres request_log ─▶ Grafana tables
 ```
 
-Later phases plug into `ChatService`: auth, rate limiting, budgets and PII redaction.
+Later phases plug into `ChatService`: PII redaction.
 
 ## Design notes
 

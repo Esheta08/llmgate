@@ -8,6 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import dev.llmgate.api.dto.ChatCompletionRequest;
 import dev.llmgate.api.dto.ModelList;
+import dev.llmgate.access.ApiKey;
 import dev.llmgate.cache.CacheMode;
 import dev.llmgate.routing.ModelRegistry;
 import jakarta.validation.Valid;
@@ -44,13 +46,14 @@ public class ChatController {
     @PostMapping(path = "/chat/completions", consumes = MediaType.APPLICATION_JSON_VALUE)
     public Mono<ResponseEntity<?>> chatCompletions(@Valid @RequestBody ChatCompletionRequest request,
             @RequestHeader(name = "X-LLMGate-Fallback", required = false) String fallbackHeader,
-            @RequestHeader(name = "X-LLMGate-Cache", required = false) String cacheHeader) {
+            @RequestHeader(name = "X-LLMGate-Cache", required = false) String cacheHeader,
+            @RequestAttribute(name = ApiKey.ATTRIBUTE, required = false) ApiKey key) {
         // Fallback is on by default; "X-LLMGate-Fallback: off" pins the request to the model asked for.
         boolean fallback = !"off".equalsIgnoreCase(fallbackHeader);
         // Cache is on by default; "X-LLMGate-Cache: off | exact | refresh" changes that per request.
         CacheMode cacheMode = CacheMode.fromHeader(cacheHeader);
         if (request.isStream()) {
-            return chat.stream(request, fallback, cacheMode).map(r -> ResponseEntity.ok()
+            return chat.stream(request, fallback, cacheMode, key).map(r -> ResponseEntity.ok()
                     .contentType(MediaType.TEXT_EVENT_STREAM)
                     .header("Cache-Control", "no-cache")
                     .header("X-Accel-Buffering", "no") // stop nginx-style proxies from buffering the stream
@@ -60,6 +63,7 @@ public class ChatController {
                     .header("X-LLMGate-Attempts", Integer.toString(r.attempts()))
                     .header("X-LLMGate-Cache", r.cache())
                     .headers(h -> {
+                        r.limits().writeTo(h);
                         if (r.fallbackFrom() != null) {
                             h.set("X-LLMGate-Fallback-From", r.fallbackFrom());
                         }
@@ -72,7 +76,7 @@ public class ChatController {
                     })
                     .body(r.events()));
         }
-        return chat.complete(request, fallback, cacheMode).map(r -> {
+        return chat.complete(request, fallback, cacheMode, key).map(r -> {
             ResponseEntity.BodyBuilder ok = ResponseEntity.ok()
                     .contentType(MediaType.APPLICATION_JSON)
                     .header("X-LLMGate-Request-Id", r.requestId())
@@ -80,7 +84,8 @@ public class ChatController {
                     .header("X-LLMGate-Model", r.modelId())
                     .header("X-LLMGate-Latency-Ms", Long.toString(r.latencyMs()))
                     .header("X-LLMGate-Attempts", Integer.toString(r.attempts()))
-                    .header("X-LLMGate-Cache", r.cache());
+                    .header("X-LLMGate-Cache", r.cache())
+                    .headers(h -> r.limits().writeTo(h));
             if (r.cacheSimilarity() != null) {
                 ok.header("X-LLMGate-Cache-Similarity", String.format(Locale.ROOT, "%.4f", r.cacheSimilarity()));
             }

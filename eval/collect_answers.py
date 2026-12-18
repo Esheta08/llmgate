@@ -9,13 +9,16 @@ out only means running it again later.
 import argparse
 import json
 import re
+import sys
 import threading
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "scripts"))
+from gateway_auth import headers  # noqa: E402
 # The format rule is in the system message, so the user message (what a router looks at) stays natural.
 SYSTEM = "Solve the task. End your reply with one line in exactly this form: ANSWER: <only the final answer>"
 
@@ -62,7 +65,7 @@ def ask(url, model, prompt, max_tokens=2000):
     body = {"model": model, "temperature": 0, "max_tokens": max_tokens,
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]}
     req = urllib.request.Request(url + "/v1/chat/completions", json.dumps(body).encode(),
-                                 {"Content-Type": "application/json", "X-LLMGate-Cache": "off", "X-LLMGate-Fallback": "off"})
+                                 headers(**{"X-LLMGate-Cache": "off", "X-LLMGate-Fallback": "off"}))
     with urllib.request.urlopen(req, timeout=180) as r:
         d, h = json.loads(r.read()), r.headers
     c = d["choices"][0]

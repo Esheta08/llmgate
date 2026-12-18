@@ -13,6 +13,9 @@ import dev.llmgate.api.dto.ChatCompletionRequest;
 import dev.llmgate.api.dto.ChatCompletionResponse;
 import dev.llmgate.api.dto.ErrorResponse;
 import dev.llmgate.api.dto.Usage;
+import dev.llmgate.access.ApiKey;
+import dev.llmgate.access.Limits;
+import dev.llmgate.access.UsageLimiter;
 import dev.llmgate.cache.CacheMode;
 import dev.llmgate.cache.CachedAnswer;
 import dev.llmgate.cache.ResponseCache;
@@ -34,9 +37,9 @@ import reactor.core.publisher.SignalType;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The request pipeline. Today: plan the route (one model, or the "auto" ladder) → cache lookup (exact, then semantic) → on a miss,
- * call the chain with retries, circuit breakers and fallbacks → price it → store it in the cache → record it.
- * Later phases add steps here: rate limit, PII redaction.
+ * The request pipeline. Today: rate limit → plan the route (one model, or the "auto" ladder) → cache lookup (exact, then semantic) → on a miss,
+ * reserve tokens and budget, call the chain with retries, circuit breakers and fallbacks → price it → store it in the cache → record it and settle the reservation.
+ * Later phases add steps here: PII redaction.
  * <p>
  * Every request is recorded exactly once through {@link RequestObserver} (metrics + request_log),
  * however it ends: success, HTTP error, error mid-stream, or the client hanging up.
@@ -50,13 +53,13 @@ public class ChatService {
      */
     public record Result(ChatCompletionResponse response, String provider, String modelId, Double costUsd,
             long latencyMs, String requestId, int attempts, String fallbackFrom, String cache,
-            Double cacheSimilarity, Double costSavedUsd, String escalatedFrom) {
+            Double cacheSimilarity, Double costSavedUsd, String escalatedFrom, Limits limits) {
     }
 
     /** A stream that a model (or the cache) has started answering; {@code events} is ready to send. */
     public record StreamResult(String provider, String modelId, Flux<ServerSentEvent<String>> events,
             String requestId, int attempts, String fallbackFrom, String cache, Double cacheSimilarity,
-            String escalatedFrom) {
+            String escalatedFrom, Limits limits) {
     }
 
     private final ModelRegistry registry;
@@ -65,26 +68,29 @@ public class ChatService {
     private final RequestObserver observer;
     private final FailoverExecutor executor;
     private final ResponseCache cache;
+    private final UsageLimiter limiter;
 
     public ChatService(ModelRegistry registry, CostCalculator costs, JsonMapper json, RequestObserver observer,
-            FailoverExecutor executor, ResponseCache cache) {
+            FailoverExecutor executor, ResponseCache cache, UsageLimiter limiter) {
         this.registry = registry;
         this.costs = costs;
         this.json = json;
         this.observer = observer;
         this.executor = executor;
         this.cache = cache;
+        this.limiter = limiter;
     }
 
     /**
      * @param fallback false when the client sent {@code X-LLMGate-Fallback: off}
      * @param cacheMode from the {@code X-LLMGate-Cache} header
      */
-    public Mono<Result> complete(ChatCompletionRequest request, boolean fallback, CacheMode cacheMode) {
+    public Mono<Result> complete(ChatCompletionRequest request, boolean fallback, CacheMode cacheMode, ApiKey key) {
         return Mono.defer(() -> {
-            RequestTrace trace = new RequestTrace(request);
+            RequestTrace trace = new RequestTrace(request, key);
             // inner defer: errors thrown while resolving or translating become error signals, not thrown exceptions.
-            return Mono.defer(() -> {
+            return limiter.admit(key).flatMap(admitted -> {
+                trace.limits(admitted);
                 RoutePlan plan = registry.plan(request.model(), fallback);
                 trace.plan(plan);
                 return cache.lookup(request, plan, cacheMode).flatMap(lookup -> {
@@ -96,15 +102,16 @@ public class ChatService {
                                 a.finishReason(), a.usage());
                         return Mono.just(new Result(r, "cache", a.modelId(), 0.0, trace.elapsedMs(),
                                 trace.id().toString(), 0, null, lookup.status(), lookup.similarity(), a.costUsd(),
-                                null));
+                                null, trace.limits()));
                     }
-                    return executor.execute(plan.chain(),
+                    // Only now: cache hits cost nothing, so they use no tokens and no budget.
+                    return reserve(trace, key, plan, request).then(Mono.defer(() -> executor.execute(plan.chain(),
                             route -> noteEscalation(trace, route, route.provider().complete(request, route.upstreamModel())
                                     .flatMap(r -> plan.canEscalateFrom(route) && r.isCutOffWithoutText()
                                             ? Mono.error(new EmptyAnswerException(route.provider().name(), r.usage()))
                                             : Mono.just(r))),
                             (response, breaker) -> response,
-                            trace.attempts())
+                            trace.attempts())))
                             .map(served -> {
                                 ModelRoute route = served.route();
                                 ChatCompletionResponse r = served.value();
@@ -119,7 +126,7 @@ public class ChatService {
                                 return new Result(r, route.provider().name(), route.modelId(), cost,
                                         trace.elapsedMs(), trace.id().toString(), served.attempts().size(),
                                         trace.fallbackFrom(), lookup.status(), lookup.similarity(), null,
-                                        trace.escalatedFrom());
+                                        trace.escalatedFrom(), trace.limits());
                             });
                 });
             })
@@ -137,10 +144,11 @@ public class ChatService {
      * still gets a proper HTTP error. Failures after the first byte become an in-stream error event,
      * because the 200 status has already been sent.
      */
-    public Mono<StreamResult> stream(ChatCompletionRequest request, boolean fallback, CacheMode cacheMode) {
+    public Mono<StreamResult> stream(ChatCompletionRequest request, boolean fallback, CacheMode cacheMode, ApiKey key) {
         return Mono.defer(() -> {
-            RequestTrace trace = new RequestTrace(request);
-            return Mono.defer(() -> {
+            RequestTrace trace = new RequestTrace(request, key);
+            return limiter.admit(key).flatMap(admitted -> {
+                trace.limits(admitted);
                 RoutePlan plan = registry.plan(request.model(), fallback);
                 trace.plan(plan);
                 return cache.lookup(request, plan, cacheMode).flatMap(lookup -> {
@@ -149,9 +157,11 @@ public class ChatService {
                         CachedAnswer a = lookup.answer();
                         trace.cacheHit(a);
                         return Mono.just(new StreamResult("cache", a.modelId(), cachedEvents(a, request, trace),
-                                trace.id().toString(), 0, null, lookup.status(), lookup.similarity(), null));
+                                trace.id().toString(), 0, null, lookup.status(), lookup.similarity(), null,
+                                trace.limits()));
                     }
-                    return executor.execute(plan.chain(),
+                    // Only now: cache hits cost nothing, so they use no tokens and no budget.
+                    return reserve(trace, key, plan, request).then(Mono.defer(() -> executor.execute(plan.chain(),
                             // Each attempt only counts as served once its first token arrives, so a provider
                             // that fails before writing anything can still be replaced without the client noticing.
                             // The same gate catches empty answers, so "auto" can escalate a stream unnoticed too.
@@ -160,13 +170,14 @@ public class ChatService {
                                             plan.canEscalateFrom(route) ? route.provider().name() : null))),
                             // After that, failures can't fail over, but the breaker should still hear about them.
                             (chunks, breaker) -> chunks.doOnError(e -> breaker.onError(0, TimeUnit.NANOSECONDS, e)),
-                            trace.attempts())
+                            trace.attempts())))
                             .map(served -> {
                                 trace.route(served.route());
                                 return new StreamResult(served.route().provider().name(), served.route().modelId(),
                                         toEvents(served.value(), request, served.route(), trace, lookup),
                                         trace.id().toString(), served.attempts().size(), trace.fallbackFrom(),
-                                        lookup.status(), lookup.similarity(), trace.escalatedFrom());
+                                        lookup.status(), lookup.similarity(), trace.escalatedFrom(),
+                                        trace.limits());
                             });
                 });
             })
@@ -219,6 +230,7 @@ public class ChatService {
                         }
                         if (choice.delta() != null && choice.delta().content() != null) {
                             text.append(choice.delta().content());
+                            trace.output(choice.delta().content().length());
                         }
                     }
                     if (hasText(c)) {
@@ -280,9 +292,21 @@ public class ChatService {
                 e -> trace.escalated(route, e.usage(), costs.costUsd(route.pricing(), e.usage())));
     }
 
+    /** Takes the request's estimated tokens and cost from its key, or fails with 429. */
+    private Mono<Void> reserve(RequestTrace trace, ApiKey key, RoutePlan plan, ChatCompletionRequest request) {
+        return limiter.reserve(key, trace.limits(), plan, request).doOnNext(trace::reservation).then();
+    }
+
     private void record(RequestTrace trace, RequestRecord record) {
         if (trace.markFinished()) {
             observer.record(record);
+            if (trace.reservation() != null) {
+                Usage used = trace.billableUsage(record.outcome());
+                Double cost = costs.costUsd(trace.billableRoute().pricing(), used);
+                limiter.settle(trace.reservation(),
+                        trace.discardedTokens() + (used == null ? 0L : (long) used.promptTokens() + used.completionTokens()),
+                        trace.discardedUsd() + (cost == null ? 0 : cost));
+            }
         }
     }
 

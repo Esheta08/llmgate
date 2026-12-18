@@ -21,7 +21,7 @@ import dev.llmgate.chaos.Fault;
 import dev.llmgate.resilience.CircuitBreakers;
 
 /**
- * Operator endpoints. NOTE: unauthenticated until Phase 7 adds admin keys; don't expose port 8080 publicly.
+ * Operator endpoints. They need the admin key (see AccessFilter). Key management is in KeyController.
  * <pre>
  * GET    /admin/circuits                 breaker state per deployment
  * POST   /admin/circuits/reset           close every breaker and forget its history

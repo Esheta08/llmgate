@@ -13,6 +13,9 @@ services:
       # Read from the .env file next to this one (see .env.example). Empty = provider disabled.
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # Opens /admin, where API keys are created. Empty = /admin is closed.
+      LLMGATE_ADMIN_KEY: ${LLMGATE_ADMIN_KEY:-}
+      LLMGATE_ACCESS_ENABLED: ${LLMGATE_ACCESS_ENABLED:-true}
       DB_R2DBC_URL: r2dbc:postgresql://postgres:5432/llmgate
       DB_JDBC_URL: jdbc:postgresql://postgres:5432/llmgate
       REDIS_HOST: redis
@@ -58,7 +61,7 @@ services:
         condition: service_healthy
     restart: "no"
 
-  # Exact-match cache (Phase 5) and, later, rate limits (Phase 7).
+  # Exact-match cache (Phase 5) and rate limits (Phase 7).
   redis:
     image: redis:7-alpine
     # Bounded memory; when full, evict the least recently used keys that have a TTL (every cache entry has one).

@@ -20,6 +20,8 @@ import threading
 import time
 import urllib.error
 import urllib.request
+
+import gateway_auth
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -42,7 +44,7 @@ QUESTIONS = ["What is a circuit breaker?", "Define idempotency.", "What is p95 l
 def call(method, path, body=None):
     req = urllib.request.Request(args.url + path, method=method,
                                  data=json.dumps(body).encode() if body is not None else None,
-                                 headers={"Content-Type": "application/json"})
+                                 headers=gateway_auth.headers(path))
     with urllib.request.urlopen(req, timeout=10) as r:
         return json.loads(r.read() or "null")
 
@@ -51,7 +53,7 @@ def one(phase, fallback):
     stream = random.random() < args.stream_share
     body = {"model": args.model, "stream": stream, "max_tokens": 200,
             "messages": [{"role": "user", "content": random.choice(QUESTIONS) + " One sentence."}]}
-    headers = {"Content-Type": "application/json"}
+    headers = gateway_auth.headers()
     if not fallback:
         headers["X-LLMGate-Fallback"] = "off"
     req = urllib.request.Request(args.url + "/v1/chat/completions", json.dumps(body).encode(), headers)

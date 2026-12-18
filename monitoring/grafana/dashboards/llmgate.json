@@ -926,7 +926,7 @@
         "h": 8,
         "w": 10,
         "x": 0,
-        "y": 83
+        "y": 92
       },
       "targets": [
         {
@@ -938,7 +938,7 @@
           "rawQuery": true,
           "editorMode": "code",
           "refId": "A",
-          "rawSql": "SELECT coalesce(model_id, requested_model) AS model, provider,\n  count(*) AS requests,\n  count(*) FILTER (WHERE outcome <> 'success') AS failed,\n  sum(prompt_tokens) AS prompt_tokens, sum(completion_tokens) AS completion_tokens,\n  round(sum(cost_usd), 6) AS cost_usd,\n  percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms) AS p95_ms\nFROM request_log\nWHERE $__timeFilter(created_at)\nGROUP BY 1, 2\nORDER BY cost_usd DESC NULLS LAST"
+          "rawSql": "SELECT coalesce(model_id, requested_model) AS model, provider,\n  count(*) AS requests,\n  count(*) FILTER (WHERE outcome <> 'success') AS failed,\n  sum(prompt_tokens) AS prompt_tokens, sum(completion_tokens) AS completion_tokens,\n  round(sum(cost_usd), 6) AS cost_usd,\n  percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms) AS p95_ms\nFROM request_log\nWHERE $__timeFilter(created_at) AND outcome <> 'rejected'\nGROUP BY 1, 2\nORDER BY cost_usd DESC NULLS LAST"
         }
       ],
       "fieldConfig": {
@@ -961,7 +961,7 @@
         "h": 8,
         "w": 14,
         "x": 10,
-        "y": 83
+        "y": 92
       },
       "targets": [
         {
@@ -1973,6 +1973,110 @@
       },
       "id": 36,
       "description": "Not outages: those are in the Resilience row."
+    },
+    {
+      "type": "row",
+      "title": "Access: keys, limits, budgets (Phase 7)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 83
+      },
+      "panels": [],
+      "id": 37
+    },
+    {
+      "type": "timeseries",
+      "title": "Requests turned away per second, by reason",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 0,
+        "y": 84
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "legendFormat": "{{reason}}",
+          "expr": "sum by (reason) (rate(llmgate_rejected_total[$__rate_interval]))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 38,
+      "description": "requests / tokens = rate limits, budget = out of money, invalid_* = wrong or missing key."
+    },
+    {
+      "id": 39,
+      "type": "table",
+      "title": "Keys this month",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 14,
+        "x": 10,
+        "y": 84
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "refId": "A",
+          "rawSql": "SELECT k.name, k.id, k.rpm, k.tpm, coalesce(u.requests, 0) AS requests, coalesce(u.tokens, 0) AS tokens,\n  coalesce(u.spent_usd, 0) AS spent_usd, k.monthly_budget_usd AS budget_usd,\n  round(100 * coalesce(u.spent_usd, 0) / nullif(k.monthly_budget_usd, 0), 1) AS used_pct\nFROM api_keys k\nLEFT JOIN api_key_usage u ON u.key_id = k.id AND u.month = to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM')\nWHERE k.revoked_at IS NULL\nORDER BY spent_usd DESC, k.created_at"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "description": "From api_key_usage (UTC month), whatever time range is selected."
     }
   ],
   "annotations": {

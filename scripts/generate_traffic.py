@@ -13,6 +13,8 @@ import sys
 import time
 import urllib.error
 import urllib.request
+
+from gateway_auth import headers
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
@@ -34,7 +36,7 @@ def one(i):
     hang_up = stream and random.random() < 0.1
     body = {"model": model, "stream": stream, "max_tokens": 300,
             "messages": [{"role": "user", "content": random.choice(QUESTIONS) + " Answer briefly."}]}
-    req = urllib.request.Request(URL, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    req = urllib.request.Request(URL, json.dumps(body).encode(), headers())
     try:
         with urllib.request.urlopen(req, timeout=120) as resp:
             if hang_up:

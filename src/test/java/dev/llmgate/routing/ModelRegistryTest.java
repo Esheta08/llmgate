@@ -39,7 +39,7 @@ class ModelRegistryTest {
     static final ModelEntry LOCAL = new ModelEntry("local", "ollama", "llama3.2:1b", 0, 0, null);
 
     static GatewayProperties props(List<ModelEntry> models) {
-        return new GatewayProperties("local", 88.0, Map.of(), models, null, null, null, null);
+        return new GatewayProperties("local", 88.0, Map.of(), models, null, null, null, null, null);
     }
 
     final ModelRegistry registry = new ModelRegistry(props(List.of(FAST, LOCAL)),
@@ -64,7 +64,7 @@ class ModelRegistryTest {
     static ModelRegistry withAuto(boolean groqUp, String... ladder) {
         ModelEntry big = new ModelEntry("big", "groq", "openai/gpt-oss-120b", 0.15, 0.6, null);
         return new ModelRegistry(new GatewayProperties("local", 88.0, Map.of(), List.of(FAST, big, LOCAL), null, null, null,
-                new GatewayProperties.Routing(List.of(ladder))), List.of(new Stub("groq", groqUp), new Stub("ollama", true)));
+                new GatewayProperties.Routing(List.of(ladder)), null), List.of(new Stub("groq", groqUp), new Stub("ollama", true)));
     }
 
     static List<String> ids(List<ModelRoute> routes) {

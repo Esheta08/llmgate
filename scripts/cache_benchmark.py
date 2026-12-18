@@ -19,6 +19,8 @@ import statistics
 import time
 import urllib.error
 import urllib.request
+
+from gateway_auth import headers
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -80,7 +82,7 @@ weights = [1 / (rank + 1) ** args.zipf for rank in range(len(names))]
 
 
 def call(method, path):
-    req = urllib.request.Request(args.url + path, method=method)
+    req = urllib.request.Request(args.url + path, method=method, headers=headers(path))
     with urllib.request.urlopen(req, timeout=10) as r:
         return json.loads(r.read())
 
@@ -88,7 +90,7 @@ def call(method, path):
 def ask(prompt):
     body = json.dumps({"model": args.model, "max_tokens": 300,
                        "messages": [{"role": "user", "content": prompt + SUFFIX}]}).encode()
-    req = urllib.request.Request(args.url + "/v1/chat/completions", body, {"Content-Type": "application/json"})
+    req = urllib.request.Request(args.url + "/v1/chat/completions", body, headers())
     start = time.perf_counter()
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
