@@ -1,26 +1,30 @@
 -- Before a model call: take the estimated tokens from the bucket and hold the estimated cost against the budget.
 -- Either both happen or neither.
--- KEYS: token bucket, spent this month, holds.
+-- KEYS: token bucket, spent this month, holds (sorted set: "id|amount" by expiry time), sum of the holds.
+--   The sum is kept separately so the check costs the same with 1 or 1,000 requests in progress.
 -- ARGV: tpm (-1 = none), tokens, budget (-1 = none), hold, hold id, hold lifetime ms.  Money in nano-USD (integers).
 -- Returns {0, tokensLeft} ok | {1, tokensLeft, retryMs} rate limited | {2, committed} over budget | {3} spent unknown: seed it
 local time = redis.call('TIME')
 local now = time[1] * 1000 + math.floor(time[2] / 1000)
 local tpm, tokens = tonumber(ARGV[1]), tonumber(ARGV[2])
 local budget, hold = tonumber(ARGV[3]), tonumber(ARGV[4])
+local budgeted = budget >= 0 and hold > 0
 
-if budget >= 0 and hold > 0 then
+if budgeted then
     local spent = redis.call('GET', KEYS[2])
     if not spent then return { 3 } end
-    local committed = tonumber(spent)
-    local holds = redis.call('HGETALL', KEYS[3])
-    for i = 1, #holds, 2 do
-        local amount, expires = string.match(holds[i + 1], '^(%d+)|(%d+)$')
-        if tonumber(expires) < now then
-            redis.call('HDEL', KEYS[3], holds[i]) -- its gateway died before settling
-        else
-            committed = committed + tonumber(amount)
-        end
+    -- Holds whose gateway died before settling them.
+    for _, dead in ipairs(redis.call('ZRANGEBYSCORE', KEYS[3], '-inf', string.format('%.0f', now), 'LIMIT', 0, 100)) do
+        redis.call('ZREM', KEYS[3], dead)
+        redis.call('DECRBY', KEYS[4], string.match(dead, '|(%d+)$'))
     end
+    local held = 0
+    if redis.call('ZCARD', KEYS[3]) == 0 then
+        redis.call('DEL', KEYS[4]) -- no holds, so whatever the sum says is a leftover
+    else
+        held = math.max(0, tonumber(redis.call('GET', KEYS[4]) or 0))
+    end
+    local committed = tonumber(spent) + held
     if committed + hold > budget then return { 2, committed } end
 end
 
@@ -36,8 +40,10 @@ if tpm >= 0 then
     left = math.max(0, math.floor(t))
 end
 
-if budget >= 0 and hold > 0 then
-    redis.call('HSET', KEYS[3], ARGV[5], string.format('%.0f|%.0f', hold, now + tonumber(ARGV[6])))
+if budgeted then
+    redis.call('ZADD', KEYS[3], string.format('%.0f', now + tonumber(ARGV[6])), ARGV[5] .. '|' .. ARGV[4])
+    redis.call('INCRBY', KEYS[4], ARGV[4])
     redis.call('PEXPIRE', KEYS[3], ARGV[6])
+    redis.call('PEXPIRE', KEYS[4], ARGV[6])
 end
 return { 0, left }

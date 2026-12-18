@@ -23,7 +23,6 @@ import dev.llmgate.routing.ModelRoute;
 import dev.llmgate.routing.RoutePlan;
 import io.micrometer.core.instrument.MeterRegistry;
 import reactor.core.publisher.Mono;
-import reactor.util.retry.Retry;
 
 /**
  * Enforces each key's limits, in three steps around a request:
@@ -54,15 +53,15 @@ public class UsageLimiter {
     private static final RedisScript<List> ADMIT = script("admit"), RESERVE = script("reserve"), SETTLE = script("settle");
 
     private final ReactiveStringRedisTemplate redis;
-    private final ApiKeyStore keys;
+    private final UsageLedger ledger;
     private final CostCalculator costs;
     private final GatewayProperties.Access config;
     private final MeterRegistry meters;
 
-    public UsageLimiter(ReactiveStringRedisTemplate redis, ApiKeyStore keys, CostCalculator costs, GatewayProperties props,
+    public UsageLimiter(ReactiveStringRedisTemplate redis, UsageLedger ledger, CostCalculator costs, GatewayProperties props,
             MeterRegistry meters) {
         this.redis = redis;
-        this.keys = keys;
+        this.ledger = ledger;
         this.costs = costs;
         this.config = props.access();
         this.meters = meters;
@@ -110,7 +109,7 @@ public class UsageLimiter {
         boolean held = hold > 0;
         long holdNano = hold;
         Reservation res = new Reservation(UUID.randomUUID().toString(), key, YearMonth.now(ZoneOffset.UTC), prompt, tokens,
-                held, soFar);
+                hold, soFar);
         if (key.tpm() == null && !held) {
             return Mono.just(res);
         }
@@ -141,16 +140,14 @@ public class UsageLimiter {
     public void settle(Reservation res, long tokens, double costUsd) {
         ApiKey key = res.key();
         BigDecimal usd = BigDecimal.valueOf(costUsd).setScale(9, java.math.RoundingMode.HALF_UP);
-        Mono<Long> saved = tokens == 0 && costUsd == 0 ? Mono.just(0L) : keys.addUsage(key.id(), res.month(), tokens, usd)
-                .retryWhen(Retry.backoff(4, Duration.ofMillis(200)))
-                .onErrorResume(e -> {
-                    meters.counter("llmgate.usage.lost").increment();
-                    log.error("Could not save usage of key {} ({} tokens, ${}): {}", key.id(), tokens, usd, e.toString());
-                    return Mono.just(0L);
-                });
-        // Postgres first: if Redis re-reads in between, the cost is counted twice for a few minutes, never missed.
-        saved.then(key.tpm() == null && key.monthlyBudgetUsd() == null ? Mono.empty()
-                        : run(SETTLE, scriptKeys(res), key.tpm() == null ? -1 : key.tpm(), res.tokens() - tokens, res.id(), nano(usd)))
+        if (tokens > 0 || costUsd > 0) {
+            ledger.add(key.id(), res.month(), tokens, usd);
+        }
+        if (key.tpm() == null && key.monthlyBudgetUsd() == null) {
+            return;
+        }
+        run(SETTLE, scriptKeys(res), key.tpm() == null ? -1 : key.tpm(), res.tokens() - tokens, res.id(), nano(usd),
+                res.holdNanoUsd())
                 .subscribe(r -> { }, this::failedOpen);
     }
 
@@ -162,12 +159,12 @@ public class UsageLimiter {
     }
 
     private Mono<Boolean> seedSpent(Reservation res) {
-        return keys.spent(res.key().id(), res.month()).flatMap(usd -> redis.opsForValue()
+        return ledger.spent(res.key().id(), res.month()).flatMap(usd -> redis.opsForValue()
                 .setIfAbsent(spentKey(res), Long.toString(nano(usd)), SPENT_LIFETIME));
     }
 
     private Mono<Reservation> checkBudgetInPostgres(Reservation res, long budget, long hold) {
-        return keys.spent(res.key().id(), res.month())
+        return ledger.spent(res.key().id(), res.month())
                 .onErrorMap(e -> AccessException.budgetUnknown())
                 .map(usd -> {
                     if (nano(usd) + hold > budget) {
@@ -205,11 +202,11 @@ public class UsageLimiter {
     }
 
     private static Reservation withLimits(Reservation r, Limits limits) {
-        return new Reservation(r.id(), r.key(), r.month(), r.promptTokens(), r.tokens(), r.held(), limits);
+        return new Reservation(r.id(), r.key(), r.month(), r.promptTokens(), r.tokens(), r.holdNanoUsd(), limits);
     }
 
     private static List<String> scriptKeys(Reservation r) {
-        return List.of(redisKey("tpm", r.key()), spentKey(r), redisKey("holds", r.key()));
+        return List.of(redisKey("tpm", r.key()), spentKey(r), redisKey("hold-set", r.key()), redisKey("held", r.key()));
     }
 
     private static String spentKey(Reservation r) {

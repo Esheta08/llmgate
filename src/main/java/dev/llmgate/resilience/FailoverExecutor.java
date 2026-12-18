@@ -99,10 +99,14 @@ public class FailoverExecutor {
                         .maxBackoff(retry.maxBackoff())
                         .jitter(0.5) // spread retries out so many clients don't hit a recovering provider at once
                         .filter(e -> e instanceof ProviderException p && p.isTransient())
-                        .doBeforeRetry(s -> Counter.builder("llmgate.retries")
-                                .description("Retries of a transient failure on the same model")
-                                .tag("model", route.modelId()).tag("provider", route.provider().name())
-                                .register(meters).increment())
+                        .doBeforeRetry(s -> {
+                            // Logged here because the retry may end differently, e.g. at a circuit that has just opened.
+                            log.warn("retrying {} after: {}", route.modelId(), s.failure().getMessage());
+                            Counter.builder("llmgate.retries")
+                                    .description("Retries of a transient failure on the same model")
+                                    .tag("model", route.modelId()).tag("provider", route.provider().name())
+                                    .register(meters).increment();
+                        })
                         .onRetryExhaustedThrow((spec, signal) -> signal.failure()));
     }
 

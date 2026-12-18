@@ -15,7 +15,7 @@ datasources:
     url: postgres:5432
     user: llmgate
     secureJsonData:
-      password: llmgate   # local dev only
+      password: $DB_PASSWORD   # set on the grafana container
     jsonData:
       database: llmgate
       sslmode: disable

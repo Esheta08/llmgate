@@ -14,4 +14,6 @@ RUN useradd --system --uid 1001 llmgate
 USER llmgate
 COPY --from=build /app.jar /app/app.jar
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]
+# G1 must be asked for: below 2 GB of memory Java picks the serial collector, whose pauses show up as slow requests.
+# 60%: the rest is for network buffers, threads and code, which live outside the heap.
+ENTRYPOINT ["java", "-XX:+UseG1GC", "-XX:MaxGCPauseMillis=50", "-XX:MaxRAMPercentage=60", "-jar", "/app/app.jar"]

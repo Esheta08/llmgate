@@ -32,6 +32,7 @@ import dev.llmgate.access.AccessException;
 import dev.llmgate.access.ApiKey;
 import dev.llmgate.access.ApiKeyStore;
 import dev.llmgate.access.Limits;
+import dev.llmgate.access.UsageLedger;
 import dev.llmgate.access.UsageLimiter;
 import dev.llmgate.api.dto.ChatCompletionRequest;
 import dev.llmgate.api.dto.ChatMessage;
@@ -108,6 +109,8 @@ class AccessIntegrationTest {
     ReactiveStringRedisTemplate redis;
     @Autowired
     ApiKeyStore store;
+    @Autowired
+    UsageLedger ledger;
     @Autowired
     ModelRegistry registry;
     @Autowired
@@ -298,15 +301,17 @@ class AccessIntegrationTest {
         // at least 3 chunks of 400 characters = 300 tokens at $0.30 per million
         await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> assertThat(spent(k)).isGreaterThan(300 * 0.30e-6 * 0.99));
         await().atMost(Duration.ofSeconds(5)).untilAsserted(() ->
-                assertThat(redis.opsForHash().size("llmgate:limit:{" + k.id + "}:holds").block()).isZero());
+                assertThat(redis.opsForZSet().size("llmgate:limit:{" + k.id + "}:hold-set").block()).isZero());
     }
 
     @Test
     void aHoldLeftByACrashedGatewayExpires() {
         Key k = newKey(null, null, "0.01");
-        redis.opsForHash().put("llmgate:limit:{" + k.id + "}:holds", "dead", "10000000|1").block(); // all of it, expired in 1970
+        redis.opsForZSet().add("llmgate:limit:{" + k.id + "}:hold-set", "dead|10000000", 1).block(); // all of it, expired in 1970
+        redis.opsForValue().set("llmgate:limit:{" + k.id + "}:held", "10000000").block();
         assertThat(status(ask(k, "gpt-oss-20b", "after a crash"))).isEqualTo(200);
-        redis.opsForHash().put("llmgate:limit:{" + k.id + "}:holds", "alive", "10000000|99999999999999").block();
+        redis.opsForZSet().add("llmgate:limit:{" + k.id + "}:hold-set", "alive|10000000", 99999999999999.0).block();
+        redis.opsForValue().increment("llmgate:limit:{" + k.id + "}:held", 10000000).block();
         assertThat(status(ask(k, "gpt-oss-20b", "hold in force"))).isEqualTo(429);
     }
 
@@ -316,7 +321,7 @@ class AccessIntegrationTest {
         nowhere.afterPropertiesSet();
         nowhere.start();
         try {
-            UsageLimiter limiter = new UsageLimiter(new ReactiveStringRedisTemplate(nowhere), store, costs, props, new SimpleMeterRegistry());
+            UsageLimiter limiter = new UsageLimiter(new ReactiveStringRedisTemplate(nowhere), ledger, costs, props, new SimpleMeterRegistry());
             Key k = newKey(1, 1, "0.001");
             ApiKey key = store.authenticate(k.secret).block();
             var request = new ChatCompletionRequest("gpt-oss-20b", List.of(new ChatMessage("user", "x")), null, null, 100, null, null);
@@ -325,7 +330,7 @@ class AccessIntegrationTest {
             assertThat(limiter.admit(key).block()).isEqualTo(Limits.NONE); // rpm 1, but nobody can count
             assertThat(limiter.reserve(key, Limits.NONE, plan, request).block()).isNotNull();
 
-            store.addUsage(k.id, YearMonth.now(ZoneOffset.UTC), 1, new BigDecimal("0.001")).block();
+            store.addUsage(k.id, YearMonth.now(ZoneOffset.UTC), 1, 1, new BigDecimal("0.001")).block();
             assertThatThrownBy(() -> limiter.reserve(key, Limits.NONE, plan, request).block())
                     .isInstanceOfSatisfying(AccessException.class, e -> assertThat(e.openAiCode()).isEqualTo("insufficient_quota"));
         } finally {

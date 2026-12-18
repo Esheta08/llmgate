@@ -6,6 +6,8 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import dev.llmgate.provider.HttpClients;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import dev.llmgate.config.GatewayProperties;
@@ -26,7 +28,7 @@ public class OllamaEmbedder implements Embedder {
     private final GatewayProperties.Cache.Semantic config;
 
     public OllamaEmbedder(GatewayProperties props) {
-        this.client = WebClient.builder().baseUrl(props.provider("ollama").baseUrl()).build();
+        this.client = HttpClients.builder().baseUrl(props.provider("ollama").baseUrl()).build();
         this.config = props.cache().semantic();
     }
 

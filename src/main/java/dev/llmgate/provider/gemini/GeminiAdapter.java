@@ -12,6 +12,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import dev.llmgate.provider.HttpClients;
+
 import dev.llmgate.api.dto.ChatCompletionChunk;
 import dev.llmgate.api.dto.ChatCompletionRequest;
 import dev.llmgate.api.dto.ChatCompletionResponse;
@@ -46,7 +48,7 @@ public class GeminiAdapter implements ProviderAdapter {
 
     public GeminiAdapter(GatewayProperties.Provider config) {
         this.config = config;
-        this.client = WebClient.builder()
+        this.client = HttpClients.builder()
                 .baseUrl(config.baseUrl())
                 .defaultHeaders(h -> {
                     if (config.hasApiKey()) {

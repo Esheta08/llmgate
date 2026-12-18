@@ -1,0 +1,47 @@
+# Throwaway stack for load tests: nothing is published or kept, and it shares nothing with the main stack.
+# Use it through bench/run.py.
+name: llmgate-bench
+
+services:
+  gateway:
+    build: ..
+    environment: &gateway
+      LLMGATE_PROVIDERS_GROQ_BASE_URL: http://mock:9000
+      GROQ_API_KEY: bench
+      LLMGATE_ADMIN_KEY: bench-only-admin-key-000000
+      LLMGATE_CACHE_SEMANTIC_ENABLED: "false"   # its cost is the embedding model's, measured in cache_benchmark.py
+      DB_R2DBC_URL: r2dbc:postgresql://postgres:5432/llmgate
+      DB_JDBC_URL: jdbc:postgresql://postgres:5432/llmgate
+      REDIS_HOST: redis
+    cpus: ${BENCH_CPUS:-2}
+    mem_limit: 1g
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      mock: { condition: service_started }
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8080 && printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q UP <&3'"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  mock:
+    build: mock
+    environment:
+      LATENCY_MS: "100"
+
+  redis:
+    image: redis:7-alpine
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 2s, timeout: 2s, retries: 15 }
+
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment: { POSTGRES_DB: llmgate, POSTGRES_USER: llmgate, POSTGRES_PASSWORD: llmgate }
+    tmpfs: /var/lib/postgresql/data
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U llmgate -d llmgate"], interval: 2s, timeout: 2s, retries: 30 }
+
+  k6:
+    image: grafana/k6:latest
+    profiles: [run]
+    volumes:
+      - .:/bench:ro

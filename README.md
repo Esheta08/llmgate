@@ -19,8 +19,8 @@ what to do when a provider fails (retries, circuit breaker, fallback), whether t
 | 5 | Exact cache (Redis) + semantic cache (pgvector) | ✅ done |
 | 6 | Smart routing: `model: "auto"` | ✅ done |
 | 7 | API keys, token-bucket rate limits, budgets | ✅ done |
-| 8 | PII redaction (optional) | ⏳ next |
-| 9 | Benchmarks, AWS deploy | |
+| 8 | PII redaction (optional) | |
+| 9 | Load tests; AWS setup (tested locally, not deployed yet) | ✅ done |
 
 ## Run it
 
@@ -161,7 +161,7 @@ Responses carry OpenAI's `x-ratelimit-limit-*` and `x-ratelimit-remaining-*` hea
 **Other cases covered:**
 - Hanging up mid-stream is charged, from an estimate of the text sent so far.
 - A key with a budget can't use a model that has no price.
-- If a gateway crashes mid-request, its hold expires after 15 minutes.
+- If a gateway crashes mid-request, its hold expires after 15 minutes. At most the last half second of recorded spending is lost.
 - **Redis down:** rate limits are skipped, but budgets are checked in Postgres. If that is down too, keys with a budget get a 503.
 - **Postgres down:** keys used recently keep working from memory.
 
@@ -182,7 +182,7 @@ Responses carry OpenAI's `x-ratelimit-limit-*` and `x-ratelimit-remaining-*` hea
 
 The 6 refused requests would in fact have fitted: 200 answer tokens were reserved for each, and most used fewer. The latency row covers cache hits only. A model call adds one more Redis script, which wasn't timed.
 
-The Grafana **Access** row shows refusals by reason and each key's spending against its budget. Metrics: `llmgate_rejected_total{reason}`, `llmgate_limiter_errors_total`, `llmgate_usage_lost_total`. Refused requests have outcome `rejected` in `request_log`, so they don't count as errors.
+The Grafana **Access** row shows refusals by reason and each key's spending against its budget. Metrics: `llmgate_rejected_total{reason}`, `llmgate_limiter_errors_total`. Refused requests have outcome `rejected` in `request_log`, so they don't count as errors.
 
 ## Models
 
@@ -467,6 +467,8 @@ A hit is sent as JSON or as a stream, whichever the client asked for. Its header
 
 The exact layer still applies to multi-turn conversations. `X-LLMGate-Cache: exact` turns off the semantic layer for one request, and `refresh` skips the lookup and replaces the stored answer.
 
+**Known gap: identical requests that arrive together.** Until the first answer is stored, each of them calls the model. Making the others wait for the first one would fix this; it isn't built.
+
 **The cache never breaks a request.** Every lookup has a timeout. If Redis, Postgres or the embedding model fails, the request counts as a miss (tested with a broken embedding model).
 
 ### Making the semantic cache safe
@@ -536,6 +538,45 @@ Metrics: `llmgate_cache_lookups_total{layer,result}`, `llmgate_cache_rejected_to
 
 Changing the embedding model needs a migration (the column is `vector(768)`). Entries record which embedding model produced them, so lookups never compare vectors from different models.
 
+## Load tests
+
+`python3 bench/run.py` starts a separate throwaway stack with a mock provider that takes exactly 100 ms, so the numbers show the gateway and not a model. The gateway gets 2 CPU cores and 1 GB of memory. Requests arrive at a fixed rate whether or not earlier ones have finished. API key check, rate limits, budget and request log are all on.
+
+| Load, 20 s each | p50 | p95 | p99 | Failed |
+|---|---|---|---|---|
+| The mock alone, 2,000 req/s | 100.6 ms | 101.2 ms | 102.5 ms | 0 |
+| Through the gateway, 1,000 req/s | 101.3 ms | 116 ms | 171 ms | 0 |
+| Through the gateway, 2,000 req/s | 101.1 ms | 105 ms | 125 ms | 0 |
+| Through the gateway, 3,000 req/s | 101.3 ms | 110 ms | 139 ms | 0 |
+| 1,000 streams/s, first token | 101.6 ms | | 226 ms | 0 |
+| Exact cache hits, 4,000 req/s | 0.4 ms | 1.8 ms | 10.5 ms | 0 |
+
+So the gateway adds about **1 ms at the median**, and 4 to 15 ms at p95.
+
+### What the first run found
+
+The first version collapsed at 2,000 req/s: p95 of 9.3 s, 14% of requests failed, and more could not even be sent. Streams then failed too, after the load had dropped. The causes:
+
+| Problem | Fix |
+|---|---|
+| No limit on requests in progress. They piled up, and the gateway's own overload looked like provider failures, so the circuit breaker cut off a healthy provider. | `OverloadFilter`: above 1,000 in progress, an immediate 503 with `Retry-After` |
+| The budget check read every in-flight request's hold, so it got slower as traffic grew | A running total: the average Redis script went from 121 to 17 µs |
+| One Postgres write per request, all to the same row | `UsageLedger` adds up and writes twice a second. After 203,825 model calls, its total matched `request_log` exactly. |
+| Below 2 GB of memory, Java picks its serial garbage collector | G1, asked for explicitly |
+| Streams stopped reading at `[DONE]`, just before the response ended. That closed the connection, so each stream needed a new one until no ports were left. | Read to the end. Real streams also save a TLS handshake. |
+
+**Limits of these numbers:**
+- Gateway, databases, mock and load generator all shared one laptop (Apple M2), so timings vary. One 500 req/s step showed a p95 of 240 ms; three repeats gave 102 to 103 ms.
+- Steps of 20 seconds don't show slow leaks.
+- The semantic cache was off, because its cost is the embedding model's (see [Caching](#caching)).
+- With a slower provider more requests are in progress at once: at 1 s per answer, the limit of 1,000 is reached at about 1,000 req/s.
+
+All runs are in `results/load-*.json`.
+
+## Deploying
+
+[deploy/README.md](deploy/README.md) describes the AWS setup: one server, automatic HTTPS, only `/v1` and the health check public. `.github/workflows/ci.yml` runs the tests on every push to `main` and on pull requests.
+
 ## Code layout
 
 ```
@@ -545,7 +586,7 @@ src/main/java/dev/llmgate/
 ├── access/              AccessFilter (who), UsageLimiter (how much: Redis scripts), ApiKeyStore, KeyController
 ├── cost/                CostCalculator
 ├── observability/       RequestTrace → RequestRecord → RequestObserver (GatewayMetrics + RequestLogWriter)
-├── resilience/          FailoverExecutor (retry + breaker + fallback), CircuitBreakers, FirstToken, Attempt
+├── resilience/          FailoverExecutor (retry + breaker + fallback), CircuitBreakers, FirstToken, Attempt, OverloadFilter
 ├── chaos/               ChaosAdapter (fault-injecting wrapper), ChaosState, Fault
 ├── cache/               ResponseCache (exact → semantic → store), ExactCache (Redis), SemanticCache (pgvector),
 │                        PromptGuard (number/name + word-swap checks), OllamaEmbedder, CacheKeys

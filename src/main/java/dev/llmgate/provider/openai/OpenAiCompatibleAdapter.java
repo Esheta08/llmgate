@@ -1,12 +1,16 @@
 package dev.llmgate.provider.openai;
 
+import java.time.Duration;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.http.MediaType;
 import org.springframework.web.reactive.function.client.WebClient;
+
+import dev.llmgate.provider.HttpClients;
 
 import dev.llmgate.api.dto.ChatCompletionChunk;
 import dev.llmgate.api.dto.ChatCompletionRequest;
@@ -25,6 +29,9 @@ import reactor.core.publisher.Mono;
  */
 public class OpenAiCompatibleAdapter implements ProviderAdapter {
 
+    private static final String DONE = "[DONE]";
+    private static final Duration AFTER_DONE = Duration.ofMillis(500);
+
     private final String name;
     private final GatewayProperties.Provider config;
     private final WebClient client;
@@ -32,7 +39,7 @@ public class OpenAiCompatibleAdapter implements ProviderAdapter {
     public OpenAiCompatibleAdapter(String name, GatewayProperties.Provider config) {
         this.name = name;
         this.config = config;
-        this.client = WebClient.builder()
+        this.client = HttpClients.builder()
                 .baseUrl(config.baseUrl())
                 .defaultHeaders(h -> {
                     if (config.hasApiKey()) {
@@ -81,11 +88,9 @@ public class OpenAiCompatibleAdapter implements ProviderAdapter {
                 .retrieve()
                 .toEntityFlux(SSE)
                 .timeout(config.timeout()) // until the provider answers with a status
-                .map(entity -> Objects.requireNonNull(entity.getBody())
-                        .timeout(config.timeout()) // longest allowed silence between events
-                        .map(ServerSentEvent::data)
-                        .filter(Objects::nonNull)
-                        .takeWhile(data -> !"[DONE]".equals(data.trim()))
+                .map(entity -> untilEnd(Objects.requireNonNull(entity.getBody())
+                        .map(e -> e.data() == null ? "" : e.data().trim()))
+                        .filter(data -> !data.isEmpty())
                         .map(data -> SseJson.parse(name, data, ChatCompletionChunk.class))
                         .onErrorMap(e -> ProviderErrors.map(name, config.timeout(), e)))
                 .onErrorMap(e -> ProviderErrors.map(name, config.timeout(), e));
@@ -98,5 +103,26 @@ public class OpenAiCompatibleAdapter implements ProviderAdapter {
                     name + " returned a response with no choices or usage"));
         }
         return Mono.just(r);
+    }
+
+    /**
+     * Drops the closing "[DONE]" but reads on to the real end of the response. Stopping at "[DONE]" would cancel
+     * the response a moment before it ends, which closes the connection: every stream would then need a new one
+     * (a TLS handshake each time and, under load, no free ports left).
+     */
+    private Flux<String> untilEnd(Flux<String> events) {
+        return Flux.defer(() -> {
+            AtomicBoolean done = new AtomicBoolean();
+            return events
+                    .doOnNext(data -> {
+                        if (DONE.equals(data)) {
+                            done.set(true);
+                        }
+                    })
+                    // The longest allowed silence between events; hardly any once the answer is complete.
+                    .timeout(Mono.delay(config.timeout()), data -> Mono.delay(done.get() ? AFTER_DONE : config.timeout()))
+                    .onErrorResume(e -> done.get(), e -> Flux.empty()) // the client already has the whole answer
+                    .filter(data -> !DONE.equals(data));
+        });
     }
 }

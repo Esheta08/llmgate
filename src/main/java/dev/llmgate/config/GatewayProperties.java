@@ -76,11 +76,12 @@ public record GatewayProperties(
     }
 
     /** Retries and circuit breakers (see application.yml for what each number means). */
-    public record Resilience(Retry retry, CircuitBreaker circuitBreaker) {
+    public record Resilience(Retry retry, CircuitBreaker circuitBreaker, int maxConcurrentRequests) {
 
-        static final Resilience DEFAULTS = new Resilience(null, null);
+        static final Resilience DEFAULTS = new Resilience(null, null, 0);
 
         public Resilience {
+            maxConcurrentRequests = maxConcurrentRequests <= 0 ? 1000 : maxConcurrentRequests;
             retry = retry == null ? new Retry(1, Duration.ofMillis(300), Duration.ofSeconds(2)) : retry;
             circuitBreaker = circuitBreaker == null
                     ? new CircuitBreaker(20, 5, 50, Duration.ofSeconds(25), 80, Duration.ofSeconds(30), 2)

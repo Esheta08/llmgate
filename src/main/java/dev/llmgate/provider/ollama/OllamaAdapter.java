@@ -8,6 +8,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import dev.llmgate.provider.HttpClients;
+
 import dev.llmgate.api.dto.ChatCompletionChunk;
 import dev.llmgate.api.dto.ChatCompletionRequest;
 import dev.llmgate.api.dto.ChatCompletionResponse;
@@ -30,7 +32,7 @@ public class OllamaAdapter implements ProviderAdapter {
 
     public OllamaAdapter(GatewayProperties.Provider config) {
         this.config = config;
-        this.client = WebClient.builder().baseUrl(config.baseUrl()).build();
+        this.client = HttpClients.builder().baseUrl(config.baseUrl()).build();
     }
 
     @Override

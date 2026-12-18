@@ -1,0 +1,17 @@
+# The only thing reachable from the internet. Gets and renews its HTTPS certificate by itself.
+{$SITE_ADDRESS} {
+	request_body {
+		max_size 1MB
+	}
+	# An allow list: /admin, /actuator/prometheus and anything added later stay private.
+	@public path /v1/* /actuator/health
+	handle @public {
+		reverse_proxy gateway:8080 {
+			flush_interval -1 # send streamed tokens at once
+		}
+	}
+	handle {
+		respond "Not found" 404
+	}
+	header -Server
+}

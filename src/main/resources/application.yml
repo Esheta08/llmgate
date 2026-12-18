@@ -34,6 +34,8 @@ llmgate:
     default-answer-tokens: 1000               # reserved per request when the client sends no max_tokens
 
   resilience:
+    # Beyond this many requests in progress, new ones get a 503 at once instead of making everyone wait.
+    max-concurrent-requests: ${LLMGATE_MAX_CONCURRENT_REQUESTS:1000}
     retry:
       # Retries on the SAME model, only for transient failures (5xx, timeout, connection lost).
       # Not for 429: a rate-limited provider goes straight to the fallback.
@@ -70,7 +72,7 @@ llmgate:
     max-temperature: 1.0           # above this the client wants variety: don't serve or store cached answers
     exact:
       ttl: 24h
-      timeout: 100ms               # Redis lookups slower than this count as a miss
+      timeout: 300ms               # slower counts as a miss. Usually 1 ms, but a just-started gateway under a burst needs more
     semantic:
       enabled: true
       # Chosen with scripts/cache_threshold_eval.py. Similarity alone needed 0.92-0.96 depending on how much

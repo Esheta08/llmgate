@@ -1,0 +1,102 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: LLMGate on one ARM server, with automatic HTTPS. No SSH; log in with Session Manager.
+
+Parameters:
+  RepoUrl:
+    Type: String
+    Description: Public Git URL of this project, e.g. https://github.com/you/llmgate.git
+    AllowedPattern: https://[A-Za-z0-9._/-]+
+  Branch:
+    Type: String
+    Default: main
+    AllowedPattern: "[A-Za-z0-9._/-]+"
+  DomainName:
+    Type: String
+    Default: ""
+    Description: Optional. Point its DNS at the PublicIp output. Empty = a free <ip>.sslip.io name.
+    AllowedPattern: "[A-Za-z0-9.-]*"
+  InstanceType:
+    Type: String
+    Default: t4g.medium
+    AllowedValues: [t4g.medium, t4g.large]
+    Description: ARM. The stack needs about 3 GB of memory.
+  Image:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64
+
+Conditions:
+  HasDomain: !Not [!Equals [!Ref DomainName, ""]]
+
+Resources:
+  Firewall:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: LLMGate - web traffic only
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS }
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: Certificate checks and redirect }
+
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Allow, Principal: { Service: ec2.amazonaws.com }, Action: "sts:AssumeRole" }]
+      ManagedPolicyArns: [!Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore"]
+
+  Profile:
+    Type: AWS::IAM::InstanceProfile
+    Properties: { Roles: [!Ref Role] }
+
+  Address:
+    Type: AWS::EC2::EIP
+
+  AddressLink:
+    Type: AWS::EC2::EIPAssociation
+    Properties: { AllocationId: !GetAtt Address.AllocationId, InstanceId: !Ref Server }
+
+  Server:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref Profile
+      SecurityGroupIds: [!GetAtt Firewall.GroupId]
+      CreditSpecification: { CPUCredits: standard } # slow down rather than bill extra when busy
+      MetadataOptions: { HttpTokens: required, HttpPutResponseHopLimit: 1 } # containers can't read the role's credentials
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: { VolumeType: gp3, VolumeSize: 30, Encrypted: true }
+      Tags: [{ Key: Name, Value: llmgate }]
+      UserData:
+        Fn::Base64: !Sub
+          - |
+            #!/bin/bash
+            # Log: /var/log/cloud-init-output.log
+            set -euxo pipefail
+            dnf install -y docker git
+            mkdir -p /usr/local/lib/docker/cli-plugins
+            plugins=/usr/local/lib/docker/cli-plugins
+            curl -fsSL --retry 5 -o $plugins/docker-compose https://github.com/docker/compose/releases/latest/download/docker-compose-linux-aarch64
+            tag=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/docker/buildx/releases/latest | sed 's|.*/||')
+            curl -fsSL --retry 5 -o $plugins/docker-buildx "https://github.com/docker/buildx/releases/download/$tag/buildx-$tag.linux-arm64"
+            chmod +x $plugins/*
+            systemctl enable --now docker
+            # Wait for the fixed address, or the certificate check would go to the wrong place.
+            for i in $(seq 60); do
+              [ "$(curl -s https://checkip.amazonaws.com)" = "${Ip}" ] && break
+              sleep 5
+            done
+            git clone --depth 1 --branch "${Branch}" "${RepoUrl}" /opt/llmgate
+            export AWS_DEFAULT_REGION=${AWS::Region} HOME=/root
+            SITE_ADDRESS="${Site}" /opt/llmgate/deploy/setup.sh
+          - Ip: !Ref Address
+            Site: !If [HasDomain, !Ref DomainName, !Join ["", [!Join ["-", !Split [".", !Ref Address]], ".sslip.io"]]]
+
+Outputs:
+  PublicIp: { Value: !Ref Address }
+  Url:
+    Value: !Sub
+      - https://${Site}/v1
+      - Site: !If [HasDomain, !Ref DomainName, !Join ["", [!Join ["-", !Split [".", !Ref Address]], ".sslip.io"]]]
+  InstanceId: { Value: !Ref Server }

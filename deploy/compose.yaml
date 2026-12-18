@@ -1,0 +1,119 @@
+# Production stack for one small server. Only Caddy is public; Grafana and the gateway's /admin listen on the
+# server's own loopback address, reached through an AWS Session Manager tunnel (see deploy/README.md).
+# Settings come from deploy/.env, written by deploy/setup.sh.
+name: llmgate-prod
+
+x-defaults: &defaults
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" } # or the logs fill the disk one day
+
+services:
+  caddy:
+    <<: *defaults
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?run deploy/setup.sh first}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      gateway: { condition: service_healthy }
+    mem_limit: 128m
+
+  gateway:
+    <<: *defaults
+    build: ..
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      LLMGATE_DEFAULT_MODEL: auto
+      LLMGATE_ADMIN_KEY: ${LLMGATE_ADMIN_KEY:?}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OLLAMA_BASE_URL: http://ollama:11434
+      DB_R2DBC_URL: r2dbc:postgresql://postgres:5432/llmgate
+      DB_JDBC_URL: jdbc:postgresql://postgres:5432/llmgate
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      REDIS_HOST: redis
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      embeddings: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8080 && printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q UP <&3'"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+    mem_limit: 1g
+
+  # Only turns prompts into vectors for the semantic cache. No chat model: too slow on a small CPU.
+  ollama:
+    <<: *defaults
+    image: ollama/ollama:latest
+    environment: { OLLAMA_KEEP_ALIVE: "-1" }
+    volumes: [ollama-data:/root/.ollama]
+    healthcheck: { test: ["CMD", "ollama", "list"], interval: 5s, timeout: 5s, retries: 20 }
+    mem_limit: 1g
+
+  embeddings:
+    image: ollama/ollama:latest
+    environment: { OLLAMA_HOST: "ollama:11434" }
+    entrypoint: ["ollama", "pull", "nomic-embed-text"]
+    depends_on:
+      ollama: { condition: service_healthy }
+    restart: "no"
+
+  redis:
+    <<: *defaults
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "volatile-lru"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 10 }
+    mem_limit: 192m
+
+  postgres:
+    <<: *defaults
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: llmgate
+      POSTGRES_USER: llmgate
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U llmgate -d llmgate"], interval: 5s, timeout: 3s, retries: 20 }
+    mem_limit: 512m
+
+  prometheus:
+    <<: *defaults
+    image: prom/prometheus:latest
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.size=1GB
+      - --enable-feature=created-timestamp-zero-ingestion
+    volumes:
+      - ../monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    mem_limit: 384m
+
+  grafana:
+    <<: *defaults
+    image: grafana/grafana:latest
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/llmgate.json
+      DB_PASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - ../monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    mem_limit: 512m
+
+volumes:
+  caddy-data:
+  ollama-data:
+  postgres-data:
+  prometheus-data:
+  grafana-data:

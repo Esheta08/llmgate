@@ -123,11 +123,11 @@ public class ApiKeyStore {
                 .defaultIfEmpty(BigDecimal.ZERO);
     }
 
-    public Mono<Long> addUsage(String id, YearMonth month, long tokens, BigDecimal usd) {
-        return db.sql("INSERT INTO api_key_usage (key_id, month, requests, tokens, spent_usd) VALUES ($1, $2, 1, $3, $4) "
-                        + "ON CONFLICT (key_id, month) DO UPDATE SET requests = api_key_usage.requests + 1, "
+    public Mono<Long> addUsage(String id, YearMonth month, long requests, long tokens, BigDecimal usd) {
+        return db.sql("INSERT INTO api_key_usage (key_id, month, requests, tokens, spent_usd) VALUES ($1, $2, $3, $4, $5) "
+                        + "ON CONFLICT (key_id, month) DO UPDATE SET requests = api_key_usage.requests + excluded.requests, "
                         + "tokens = api_key_usage.tokens + excluded.tokens, spent_usd = api_key_usage.spent_usd + excluded.spent_usd")
-                .bind(0, id).bind(1, month.toString()).bind(2, tokens).bind(3, usd).fetch().rowsUpdated();
+                .bind(0, id).bind(1, month.toString()).bind(2, requests).bind(3, tokens).bind(4, usd).fetch().rowsUpdated();
     }
 
     private void forget(String id) {

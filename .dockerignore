@@ -3,3 +3,8 @@ target/
 .idea/
 *.iml
 .vscode/
+.env
+.env.*
+bench/
+results/
+eval/
