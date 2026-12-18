@@ -21,18 +21,23 @@ import dev.llmgate.provider.ProviderException;
  * <li>a provider's own id that the catalog maps, e.g. {@code openai/gpt-oss-20b}</li>
  * <li>{@code <provider>/<model>} for anything else that provider has, e.g. {@code ollama/llama3.2:3b}</li>
  * </ol>
- * Phase 6 replaces the fixed choice here with smart routing (model "auto").
+ * Model {@code auto} is handled by {@link #plan}: the cheapest model of a ladder first, stronger ones on demand.
  */
 @Component
 public class ModelRegistry {
 
+    /** The model name that lets the gateway choose. */
+    public static final String AUTO = "auto";
+
     private final String defaultModel;
+    private final List<String> autoLadder;
     private final Map<String, ProviderAdapter> providers;
     private final Map<String, GatewayProperties.ModelEntry> byId = new LinkedHashMap<>();
     private final Map<String, GatewayProperties.ModelEntry> byUpstream = new LinkedHashMap<>();
 
     public ModelRegistry(GatewayProperties props, List<ProviderAdapter> adapters) {
         this.defaultModel = props.defaultModel();
+        this.autoLadder = props.routing().auto();
         this.providers = adapters.stream().collect(Collectors.toMap(ProviderAdapter::name, Function.identity()));
         for (GatewayProperties.ModelEntry m : props.models()) {
             // Fail at startup, not on the first request, if the catalog points at a provider that doesn't exist.
@@ -53,6 +58,48 @@ public class ModelRegistry {
                 }
             }
         }
+        if (byId.containsKey(AUTO)) {
+            throw new IllegalStateException("'" + AUTO + "' is reserved and can't be a model id");
+        }
+        for (String id : autoLadder) {
+            if (!byId.containsKey(id)) {
+                throw new IllegalStateException("llmgate.routing.auto lists unknown model '" + id + "'. Known: " + byId.keySet());
+            }
+        }
+    }
+
+    /**
+     * Turns the requested model into a plan. For "auto", the chain is the ladder followed by the first rung's
+     * fallbacks: if the cheap model's provider is down, the next rung is the best stand-in.
+     *
+     * @param withFallbacks false limits "auto" to its ladder, and any other model to itself
+     */
+    public RoutePlan plan(String requested, boolean withFallbacks) {
+        String model = requested == null || requested.isBlank() ? defaultModel : requested.trim();
+        if (!AUTO.equalsIgnoreCase(model) || autoLadder.isEmpty()) {
+            List<ModelRoute> chain = resolveChain(requested, withFallbacks);
+            return new RoutePlan(chain.get(0).modelId(), List.of(chain.get(0)), chain);
+        }
+        List<ModelRoute> ladder = configured(autoLadder);
+        java.util.LinkedHashSet<String> ids = new java.util.LinkedHashSet<>(autoLadder);
+        if (withFallbacks) {
+            ids.addAll(byId.get(autoLadder.get(0)).fallbacks());
+        }
+        List<ModelRoute> chain = configured(ids);
+        if (chain.isEmpty()) {
+            chain = List.of(resolve(autoLadder.get(0))); // throws the "no API key" error
+        }
+        return new RoutePlan(AUTO, ladder, chain);
+    }
+
+    /** True when "auto" is set up and at least one of its models can be called. */
+    public boolean autoAvailable() {
+        return !configured(autoLadder).isEmpty();
+    }
+
+    private List<ModelRoute> configured(java.util.Collection<String> ids) {
+        return ids.stream().map(byId::get).filter(e -> providers.get(e.provider()).isConfigured())
+                .map(e -> new ModelRoute(e.id(), providers.get(e.provider()), e.upstreamModel(), e)).toList();
     }
 
     /**

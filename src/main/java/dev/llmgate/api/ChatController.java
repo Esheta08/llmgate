@@ -2,6 +2,7 @@ package dev.llmgate.api;
 
 import java.time.Instant;
 import java.util.Locale;
+import java.util.stream.Stream;
 
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -62,6 +63,9 @@ public class ChatController {
                         if (r.fallbackFrom() != null) {
                             h.set("X-LLMGate-Fallback-From", r.fallbackFrom());
                         }
+                        if (r.escalatedFrom() != null) {
+                            h.set("X-LLMGate-Escalated-From", r.escalatedFrom());
+                        }
                         if (r.cacheSimilarity() != null) {
                             h.set("X-LLMGate-Cache-Similarity", String.format(Locale.ROOT, "%.4f", r.cacheSimilarity()));
                         }
@@ -86,6 +90,9 @@ public class ChatController {
             if (r.fallbackFrom() != null) {
                 ok.header("X-LLMGate-Fallback-From", r.fallbackFrom());
             }
+            if (r.escalatedFrom() != null) {
+                ok.header("X-LLMGate-Escalated-From", r.escalatedFrom());
+            }
             if (r.costUsd() != null) {
                 ok.header("X-LLMGate-Cost-USD", String.format(Locale.ROOT, "%.8f", r.costUsd()));
             }
@@ -96,8 +103,10 @@ public class ChatController {
     @GetMapping(path = "/models", produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelList models() {
         long now = Instant.now().getEpochSecond();
-        return ModelList.of(registry.availableModels().stream()
-                .map(m -> new ModelList.Model(m.id(), "model", now, m.provider()))
+        Stream<ModelList.Model> auto = registry.autoAvailable()
+                ? Stream.of(new ModelList.Model(ModelRegistry.AUTO, "model", now, "llmgate")) : Stream.empty();
+        return ModelList.of(Stream.concat(auto, registry.availableModels().stream()
+                .map(m -> new ModelList.Model(m.id(), "model", now, m.provider())))
                 .toList());
     }
 }

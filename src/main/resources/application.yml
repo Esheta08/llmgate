@@ -43,6 +43,13 @@ llmgate:
       open-duration: 30s             # then fail fast for 30 s before trying again
       half-open-calls: 2             # trial calls that decide whether to close again
 
+  # Model "auto": start on the first model; if it runs out of tokens before writing any answer, ask the next.
+  # Chosen by measurement (eval/): on 76 graded prompts this gets 74 right for 31% less than always using
+  # gpt-oss-120b (75 right). Predicting difficulty up front (prompt length, embeddings) did no better.
+  # If the first model's provider is down, the next rung is tried before the fallbacks below.
+  routing:
+    auto: [gpt-oss-20b, gpt-oss-120b]
+
   # Response cache, checked before any model is called. Two layers:
   #   exact    - Redis, keyed by a hash of (model, messages, sampling settings). Same request = same answer.
   #   semantic - pgvector: a single-turn prompt whose meaning matches an earlier one gets that earlier

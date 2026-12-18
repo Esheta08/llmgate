@@ -39,7 +39,7 @@ class ModelRegistryTest {
     static final ModelEntry LOCAL = new ModelEntry("local", "ollama", "llama3.2:1b", 0, 0, null);
 
     static GatewayProperties props(List<ModelEntry> models) {
-        return new GatewayProperties("local", 88.0, Map.of(), models, null, null, null);
+        return new GatewayProperties("local", 88.0, Map.of(), models, null, null, null, null);
     }
 
     final ModelRegistry registry = new ModelRegistry(props(List.of(FAST, LOCAL)),
@@ -59,6 +59,44 @@ class ModelRegistryTest {
 
         // provider/model that is in the catalog keeps its price
         assertThat(registry.resolve("groq/openai/gpt-oss-20b").pricing()).isEqualTo(FAST);
+    }
+
+    static ModelRegistry withAuto(boolean groqUp, String... ladder) {
+        ModelEntry big = new ModelEntry("big", "groq", "openai/gpt-oss-120b", 0.15, 0.6, null);
+        return new ModelRegistry(new GatewayProperties("local", 88.0, Map.of(), List.of(FAST, big, LOCAL), null, null, null,
+                new GatewayProperties.Routing(List.of(ladder))), List.of(new Stub("groq", groqUp), new Stub("ollama", true)));
+    }
+
+    static List<String> ids(List<ModelRoute> routes) {
+        return routes.stream().map(ModelRoute::modelId).toList();
+    }
+
+    @Test
+    void autoPlanIsTheLadderThenTheFirstRungsFallbacks() {
+        RoutePlan plan = withAuto(true, "fast", "big").plan("auto", true);
+        assertThat(plan.name()).isEqualTo("auto");
+        assertThat(ids(plan.ladder())).containsExactly("fast", "big");
+        assertThat(ids(plan.chain())).containsExactly("fast", "big", "local");
+        assertThat(plan.canEscalateFrom(plan.chain().get(0))).isTrue();
+        assertThat(plan.canEscalateFrom(plan.chain().get(1))).isFalse(); // top rung: its answer stands
+        assertThat(plan.canEscalateFrom(plan.chain().get(2))).isFalse();
+
+        assertThat(ids(withAuto(true, "fast", "big").plan("AUTO", false).chain())).containsExactly("fast", "big");
+        assertThat(ids(withAuto(false, "fast", "big").plan("auto", true).chain())).containsExactly("local"); // no Groq key
+    }
+
+    @Test
+    void aNamedModelNeverEscalates() {
+        RoutePlan plan = withAuto(true, "fast", "big").plan("fast", true);
+        assertThat(plan.name()).isEqualTo("fast");
+        assertThat(plan.canEscalateFrom(plan.chain().get(0))).isFalse();
+    }
+
+    @Test
+    void autoIsCheckedAtStartupAndIs404WhenNotSetUp() {
+        assertThatThrownBy(() -> withAuto(true, "fast", "typo")).hasMessageContaining("typo");
+        assertThatThrownBy(() -> registry.plan("auto", true)).isInstanceOf(ProviderException.class);
+        assertThat(registry.autoAvailable()).isFalse();
     }
 
     @Test

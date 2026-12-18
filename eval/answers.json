@@ -1,0 +1,2922 @@
+{
+ "gpt-oss-20b": {
+  "fact-1": {
+   "ok": true,
+   "got": "Canberra",
+   "finish": "stop",
+   "latency_ms": 480,
+   "cost_usd": 2.887e-05,
+   "in": 105,
+   "out": 70
+  },
+  "fact-2": {
+   "ok": true,
+   "got": "Mars",
+   "finish": "stop",
+   "latency_ms": 527,
+   "cost_usd": 2.933e-05,
+   "in": 107,
+   "out": 71
+  },
+  "fact-3": {
+   "ok": true,
+   "got": "7",
+   "finish": "stop",
+   "latency_ms": 313,
+   "cost_usd": 5.07e-05,
+   "in": 104,
+   "out": 143
+  },
+  "fact-4": {
+   "ok": true,
+   "got": "Carbon dioxide",
+   "finish": "stop",
+   "latency_ms": 513,
+   "cost_usd": 3.555e-05,
+   "in": 110,
+   "out": 91
+  },
+  "fact-5": {
+   "ok": true,
+   "got": "Leonardo da Vinci",
+   "finish": "stop",
+   "latency_ms": 303,
+   "cost_usd": 3.03e-05,
+   "in": 104,
+   "out": 75
+  },
+  "fact-6": {
+   "ok": true,
+   "got": "Au",
+   "finish": "stop",
+   "latency_ms": 207,
+   "cost_usd": 2.925e-05,
+   "in": 106,
+   "out": 71
+  },
+  "fact-7": {
+   "ok": true,
+   "got": "Pacific Ocean",
+   "finish": "stop",
+   "latency_ms": 540,
+   "cost_usd": 3.465e-05,
+   "in": 106,
+   "out": 89
+  },
+  "fact-8": {
+   "ok": true,
+   "got": "Egypt",
+   "finish": "stop",
+   "latency_ms": 351,
+   "cost_usd": 3.083e-05,
+   "in": 111,
+   "out": 75
+  },
+  "extract-1": {
+   "ok": true,
+   "got": "positive",
+   "finish": "stop",
+   "latency_ms": 434,
+   "cost_usd": 3.165e-05,
+   "in": 210,
+   "out": 53
+  },
+  "extract-2": {
+   "ok": true,
+   "got": "INC-48213",
+   "finish": "stop",
+   "latency_ms": 430,
+   "cost_usd": 3.825e-05,
+   "in": 222,
+   "out": 72
+  },
+  "extract-3": {
+   "ok": true,
+   "got": "Carla",
+   "finish": "stop",
+   "latency_ms": 216,
+   "cost_usd": 3.908e-05,
+   "in": 189,
+   "out": 83
+  },
+  "extract-4": {
+   "ok": true,
+   "got": "2",
+   "finish": "stop",
+   "latency_ms": 440,
+   "cost_usd": 3.652e-05,
+   "in": 219,
+   "out": 67
+  },
+  "extract-5": {
+   "ok": true,
+   "got": "Pune office",
+   "finish": "stop",
+   "latency_ms": 300,
+   "cost_usd": 3.473e-05,
+   "in": 219,
+   "out": 61
+  },
+  "extract-6": {
+   "ok": true,
+   "got": "Thursday",
+   "finish": "stop",
+   "latency_ms": 195,
+   "cost_usd": 3.263e-05,
+   "in": 191,
+   "out": 61
+  },
+  "extract-7": {
+   "ok": true,
+   "got": "before 4 pm",
+   "finish": "stop",
+   "latency_ms": 589,
+   "cost_usd": 6.09e-05,
+   "in": 224,
+   "out": 147
+  },
+  "extract-8": {
+   "ok": true,
+   "got": "David",
+   "finish": "stop",
+   "latency_ms": 503,
+   "cost_usd": 2.843e-05,
+   "in": 187,
+   "out": 48
+  },
+  "edit-1": {
+   "ok": true,
+   "got": "GATEWAY",
+   "finish": "stop",
+   "latency_ms": 467,
+   "cost_usd": 2.91e-05,
+   "in": 108,
+   "out": 70
+  },
+  "edit-2": {
+   "ok": true,
+   "got": "mice",
+   "finish": "stop",
+   "latency_ms": 525,
+   "cost_usd": 3.165e-05,
+   "in": 110,
+   "out": 78
+  },
+  "edit-3": {
+   "ok": true,
+   "got": "went",
+   "finish": "stop",
+   "latency_ms": 562,
+   "cost_usd": 3.203e-05,
+   "in": 107,
+   "out": 80
+  },
+  "edit-4": {
+   "ok": true,
+   "got": "merci",
+   "finish": "stop",
+   "latency_ms": 461,
+   "cost_usd": 3.09e-05,
+   "in": 112,
+   "out": 75
+  },
+  "edit-5": {
+   "ok": true,
+   "got": "receive",
+   "finish": "stop",
+   "latency_ms": 218,
+   "cost_usd": 3.308e-05,
+   "in": 109,
+   "out": 83
+  },
+  "edit-6": {
+   "ok": true,
+   "got": "modern",
+   "finish": "stop",
+   "latency_ms": 474,
+   "cost_usd": 2.468e-05,
+   "in": 109,
+   "out": 55
+  },
+  "edit-7": {
+   "ok": true,
+   "got": "apple, mango, pear",
+   "finish": "stop",
+   "latency_ms": 515,
+   "cost_usd": 4.643e-05,
+   "in": 115,
+   "out": 126
+  },
+  "edit-8": {
+   "ok": true,
+   "got": "r",
+   "finish": "stop",
+   "latency_ms": 305,
+   "cost_usd": 2.768e-05,
+   "in": 109,
+   "out": 65
+  },
+  "arith-1": {
+   "ok": true,
+   "got": "72 km/h",
+   "finish": "stop",
+   "latency_ms": 599,
+   "cost_usd": 4.05e-05,
+   "in": 120,
+   "out": 105
+  },
+  "arith-2": {
+   "ok": true,
+   "got": "1000",
+   "finish": "stop",
+   "latency_ms": 460,
+   "cost_usd": 3.698e-05,
+   "in": 121,
+   "out": 93
+  },
+  "arith-3": {
+   "ok": true,
+   "got": "2 hours",
+   "finish": "stop",
+   "latency_ms": 606,
+   "cost_usd": 7.372e-05,
+   "in": 123,
+   "out": 215
+  },
+  "arith-4": {
+   "ok": true,
+   "got": "17",
+   "finish": "stop",
+   "latency_ms": 465,
+   "cost_usd": 3.788e-05,
+   "in": 137,
+   "out": 92
+  },
+  "arith-5": {
+   "ok": true,
+   "got": "21",
+   "finish": "stop",
+   "latency_ms": 556,
+   "cost_usd": 3.48e-05,
+   "in": 128,
+   "out": 84
+  },
+  "arith-6": {
+   "ok": true,
+   "got": "2700000",
+   "finish": "stop",
+   "latency_ms": 572,
+   "cost_usd": 4.725e-05,
+   "in": 118,
+   "out": 128
+  },
+  "arith-7": {
+   "ok": true,
+   "got": "99%",
+   "finish": "stop",
+   "latency_ms": 498,
+   "cost_usd": 3.75e-05,
+   "in": 120,
+   "out": 95
+  },
+  "arith-8": {
+   "ok": true,
+   "got": "24",
+   "finish": "stop",
+   "latency_ms": 516,
+   "cost_usd": 4.582e-05,
+   "in": 127,
+   "out": 121
+  },
+  "code-1": {
+   "ok": true,
+   "got": "4",
+   "finish": "stop",
+   "latency_ms": 355,
+   "cost_usd": 4.058e-05,
+   "in": 129,
+   "out": 103
+  },
+  "code-2": {
+   "ok": true,
+   "got": "[1, 2, 3]",
+   "finish": "stop",
+   "latency_ms": 543,
+   "cost_usd": 6.225e-05,
+   "in": 134,
+   "out": 174
+  },
+  "code-3": {
+   "ok": true,
+   "got": "O(n²)",
+   "finish": "stop",
+   "latency_ms": 518,
+   "cost_usd": 2.565e-05,
+   "in": 114,
+   "out": 57
+  },
+  "code-4": {
+   "ok": true,
+   "got": "false true",
+   "finish": "stop",
+   "latency_ms": 752,
+   "cost_usd": 9.495e-05,
+   "in": 146,
+   "out": 280
+  },
+  "code-5": {
+   "ok": true,
+   "got": "[2, 2, 2]",
+   "finish": "stop",
+   "latency_ms": 579,
+   "cost_usd": 8.01e-05,
+   "in": 128,
+   "out": 235
+  },
+  "code-6": {
+   "ok": true,
+   "got": "1,10,9",
+   "finish": "stop",
+   "latency_ms": 1130,
+   "cost_usd": 0.00016927,
+   "in": 121,
+   "out": 534
+  },
+  "code-7": {
+   "ok": true,
+   "got": "24",
+   "finish": "stop",
+   "latency_ms": 838,
+   "cost_usd": 0.00012233,
+   "in": 139,
+   "out": 373
+  },
+  "code-8": {
+   "ok": true,
+   "got": "67",
+   "finish": "stop",
+   "latency_ms": 1019,
+   "cost_usd": 0.00017093,
+   "in": 151,
+   "out": 532
+  },
+  "logic-1": {
+   "ok": true,
+   "got": "Yes",
+   "finish": "stop",
+   "latency_ms": 401,
+   "cost_usd": 5.782e-05,
+   "in": 127,
+   "out": 161
+  },
+  "logic-2": {
+   "ok": true,
+   "got": "Sam",
+   "finish": "stop",
+   "latency_ms": 361,
+   "cost_usd": 2.048e-05,
+   "in": 121,
+   "out": 38
+  },
+  "logic-3": {
+   "ok": true,
+   "got": "Mixed",
+   "finish": "stop",
+   "latency_ms": 729,
+   "cost_usd": 0.00010485,
+   "in": 138,
+   "out": 315
+  },
+  "logic-4": {
+   "ok": true,
+   "got": "B is a knight",
+   "finish": "stop",
+   "latency_ms": 766,
+   "cost_usd": 0.00010583,
+   "in": 127,
+   "out": 321
+  },
+  "logic-5": {
+   "ok": true,
+   "got": "1",
+   "finish": "stop",
+   "latency_ms": 800,
+   "cost_usd": 0.00010432,
+   "in": 119,
+   "out": 318
+  },
+  "logic-6": {
+   "ok": true,
+   "got": "Chen",
+   "finish": "stop",
+   "latency_ms": 1068,
+   "cost_usd": 0.00018375,
+   "in": 130,
+   "out": 580
+  },
+  "logic-7": {
+   "ok": true,
+   "got": "3",
+   "finish": "stop",
+   "latency_ms": 623,
+   "cost_usd": 5.708e-05,
+   "in": 129,
+   "out": 158
+  },
+  "logic-8": {
+   "ok": true,
+   "got": "A and 7",
+   "finish": "stop",
+   "latency_ms": 813,
+   "cost_usd": 0.00011775,
+   "in": 162,
+   "out": 352
+  },
+  "maths-1": {
+   "ok": true,
+   "got": "807",
+   "finish": "stop",
+   "latency_ms": 1217,
+   "cost_usd": 0.00021143,
+   "in": 115,
+   "out": 676
+  },
+  "maths-2": {
+   "ok": true,
+   "got": "144",
+   "finish": "stop",
+   "latency_ms": 625,
+   "cost_usd": 0.00011588,
+   "in": 113,
+   "out": 358
+  },
+  "maths-3": {
+   "ok": true,
+   "got": "265",
+   "finish": "stop",
+   "latency_ms": 662,
+   "cost_usd": 7.328e-05,
+   "in": 121,
+   "out": 214
+  },
+  "maths-4": {
+   "ok": true,
+   "got": "540",
+   "finish": "stop",
+   "latency_ms": 1129,
+   "cost_usd": 0.00019155,
+   "in": 118,
+   "out": 609
+  },
+  "maths-5": {
+   "ok": true,
+   "got": "457",
+   "finish": "stop",
+   "latency_ms": 1039,
+   "cost_usd": 0.00018195,
+   "in": 122,
+   "out": 576
+  },
+  "maths-6": {
+   "ok": true,
+   "got": "34650",
+   "finish": "stop",
+   "latency_ms": 642,
+   "cost_usd": 0.00011948,
+   "in": 113,
+   "out": 370
+  },
+  "maths-7": {
+   "ok": true,
+   "got": "115",
+   "finish": "stop",
+   "latency_ms": 1876,
+   "cost_usd": 0.00041633,
+   "in": 111,
+   "out": 1360
+  },
+  "maths-8": {
+   "ok": true,
+   "got": "96",
+   "finish": "stop",
+   "latency_ms": 624,
+   "cost_usd": 7.785e-05,
+   "in": 114,
+   "out": 231
+  },
+  "obscure-1": {
+   "ok": true,
+   "got": "1494",
+   "finish": "stop",
+   "latency_ms": 610,
+   "cost_usd": 3.683e-05,
+   "in": 111,
+   "out": 95
+  },
+  "obscure-2": {
+   "ok": true,
+   "got": "Hafnium (Hf)",
+   "finish": "stop",
+   "latency_ms": 424,
+   "cost_usd": 2.715e-05,
+   "in": 106,
+   "out": 64
+  },
+  "obscure-3": {
+   "ok": true,
+   "got": "Ouagadougou",
+   "finish": "stop",
+   "latency_ms": 413,
+   "cost_usd": 3.285e-05,
+   "in": 106,
+   "out": 83
+  },
+  "obscure-4": {
+   "ok": true,
+   "got": "Kurt Gödel",
+   "finish": "stop",
+   "latency_ms": 497,
+   "cost_usd": 3.54e-05,
+   "in": 112,
+   "out": 90
+  },
+  "obscure-5": {
+   "ok": true,
+   "got": "Rhea",
+   "finish": "stop",
+   "latency_ms": 611,
+   "cost_usd": 2.633e-05,
+   "in": 107,
+   "out": 61
+  },
+  "obscure-6": {
+   "ok": true,
+   "got": "Mikhail Bulgakov",
+   "finish": "stop",
+   "latency_ms": 506,
+   "cost_usd": 2.64e-05,
+   "in": 108,
+   "out": 61
+  },
+  "obscure-7": {
+   "ok": true,
+   "got": "421",
+   "finish": "stop",
+   "latency_ms": 609,
+   "cost_usd": 2.408e-05,
+   "in": 109,
+   "out": 53
+  },
+  "obscure-8": {
+   "ok": true,
+   "got": "June 7",
+   "finish": "stop",
+   "latency_ms": 958,
+   "cost_usd": 0.00015892,
+   "in": 119,
+   "out": 500
+  },
+  "hard-1": {
+   "ok": true,
+   "got": "4433681958",
+   "text": "ANSWER: 4433681958",
+   "finish": "stop",
+   "latency_ms": 1294,
+   "cost_usd": 0.00024758,
+   "in": 109,
+   "out": 798
+  },
+  "hard-2": {
+   "ok": false,
+   "got": "",
+   "text": "",
+   "finish": "length",
+   "latency_ms": 2402,
+   "cost_usd": 0.00060825,
+   "in": 110,
+   "out": 2000
+  },
+  "hard-3": {
+   "ok": false,
+   "got": "",
+   "text": "",
+   "finish": "length",
+   "latency_ms": 2687,
+   "cost_usd": 0.00060893,
+   "in": 119,
+   "out": 2000
+  },
+  "hard-4": {
+   "ok": true,
+   "got": "1848",
+   "text": "ANSWER: 1848",
+   "finish": "stop",
+   "latency_ms": 789,
+   "cost_usd": 0.00010447,
+   "in": 125,
+   "out": 317
+  },
+  "hard-5": {
+   "ok": false,
+   "got": "",
+   "text": "",
+   "finish": "length",
+   "latency_ms": 2493,
+   "cost_usd": 0.00060855,
+   "in": 114,
+   "out": 2000
+  },
+  "hard-6": {
+   "ok": true,
+   "got": "432",
+   "text": "ANSWER: 432",
+   "finish": "stop",
+   "latency_ms": 481,
+   "cost_usd": 4.387e-05,
+   "in": 117,
+   "out": 117
+  },
+  "hard-7": {
+   "ok": false,
+   "got": "",
+   "text": "",
+   "finish": "length",
+   "latency_ms": 2994,
+   "cost_usd": 0.00060825,
+   "in": 110,
+   "out": 2000
+  },
+  "hard-8": {
+   "ok": false,
+   "got": "Henri Sauguet",
+   "text": "ANSWER: Henri Sauguet",
+   "finish": "stop",
+   "latency_ms": 760,
+   "cost_usd": 6.96e-05,
+   "in": 116,
+   "out": 203
+  },
+  "hard-9": {
+   "ok": true,
+   "got": "7519",
+   "text": "ANSWER: 7519",
+   "finish": "stop",
+   "latency_ms": 508,
+   "cost_usd": 3.84e-05,
+   "in": 108,
+   "out": 101
+  },
+  "hard-10": {
+   "ok": true,
+   "got": "Mikhail Kalatozov",
+   "text": "ANSWER: Mikhail Kalatozov",
+   "finish": "stop",
+   "latency_ms": 317,
+   "cost_usd": 3.068e-05,
+   "in": 113,
+   "out": 74
+  },
+  "hard-11": {
+   "ok": true,
+   "got": "Lahore",
+   "text": "ANSWER: Lahore",
+   "finish": "stop",
+   "latency_ms": 614,
+   "cost_usd": 2.768e-05,
+   "in": 117,
+   "out": 63
+  },
+  "hard-12": {
+   "ok": false,
+   "got": "William Faulkner",
+   "text": "ANSWER: William Faulkner",
+   "finish": "stop",
+   "latency_ms": 556,
+   "cost_usd": 3.915e-05,
+   "in": 110,
+   "out": 103
+  }
+ },
+ "gpt-oss-120b": {
+  "fact-1": {
+   "ok": true,
+   "got": "Canberra",
+   "finish": "stop",
+   "latency_ms": 817,
+   "cost_usd": 9.015e-05,
+   "in": 105,
+   "out": 124
+  },
+  "fact-2": {
+   "ok": true,
+   "got": "Mars",
+   "finish": "stop",
+   "latency_ms": 728,
+   "cost_usd": 9.165e-05,
+   "in": 107,
+   "out": 126
+  },
+  "fact-3": {
+   "ok": true,
+   "got": "7",
+   "finish": "stop",
+   "latency_ms": 614,
+   "cost_usd": 8.7e-05,
+   "in": 104,
+   "out": 119
+  },
+  "fact-4": {
+   "ok": true,
+   "got": "carbon dioxide",
+   "finish": "stop",
+   "latency_ms": 463,
+   "cost_usd": 7.59e-05,
+   "in": 110,
+   "out": 99
+  },
+  "fact-5": {
+   "ok": true,
+   "got": "Leonardo da Vinci",
+   "finish": "stop",
+   "latency_ms": 590,
+   "cost_usd": 7.14e-05,
+   "in": 104,
+   "out": 93
+  },
+  "fact-6": {
+   "ok": true,
+   "got": "Au",
+   "finish": "stop",
+   "latency_ms": 576,
+   "cost_usd": 5.31e-05,
+   "in": 106,
+   "out": 62
+  },
+  "fact-7": {
+   "ok": true,
+   "got": "Pacific Ocean",
+   "finish": "stop",
+   "latency_ms": 696,
+   "cost_usd": 0.0001029,
+   "in": 106,
+   "out": 145
+  },
+  "fact-8": {
+   "ok": true,
+   "got": "Egypt",
+   "finish": "stop",
+   "latency_ms": 501,
+   "cost_usd": 5.865e-05,
+   "in": 111,
+   "out": 70
+  },
+  "extract-1": {
+   "ok": true,
+   "got": "positive",
+   "finish": "stop",
+   "latency_ms": 641,
+   "cost_usd": 8.61e-05,
+   "in": 210,
+   "out": 91
+  },
+  "extract-2": {
+   "ok": true,
+   "got": "INC-48213",
+   "finish": "stop",
+   "latency_ms": 637,
+   "cost_usd": 8.61e-05,
+   "in": 222,
+   "out": 88
+  },
+  "extract-3": {
+   "ok": true,
+   "got": "Carla",
+   "finish": "stop",
+   "latency_ms": 560,
+   "cost_usd": 7.335e-05,
+   "in": 189,
+   "out": 75
+  },
+  "extract-4": {
+   "ok": true,
+   "got": "2",
+   "finish": "stop",
+   "latency_ms": 526,
+   "cost_usd": 7.905e-05,
+   "in": 219,
+   "out": 77
+  },
+  "extract-5": {
+   "ok": true,
+   "got": "Pune",
+   "finish": "stop",
+   "latency_ms": 476,
+   "cost_usd": 7.365e-05,
+   "in": 219,
+   "out": 68
+  },
+  "extract-6": {
+   "ok": true,
+   "got": "Thursday",
+   "finish": "stop",
+   "latency_ms": 1046,
+   "cost_usd": 7.185e-05,
+   "in": 191,
+   "out": 72
+  },
+  "extract-7": {
+   "ok": true,
+   "got": "4 pm",
+   "finish": "stop",
+   "latency_ms": 682,
+   "cost_usd": 0.0001554,
+   "in": 224,
+   "out": 203
+  },
+  "extract-8": {
+   "ok": true,
+   "got": "David",
+   "finish": "stop",
+   "latency_ms": 410,
+   "cost_usd": 6.525e-05,
+   "in": 187,
+   "out": 62
+  },
+  "edit-1": {
+   "ok": true,
+   "got": "GATEWAY",
+   "finish": "stop",
+   "latency_ms": 637,
+   "cost_usd": 6.72e-05,
+   "in": 108,
+   "out": 85
+  },
+  "edit-2": {
+   "ok": true,
+   "got": "mice",
+   "finish": "stop",
+   "latency_ms": 662,
+   "cost_usd": 8.25e-05,
+   "in": 110,
+   "out": 110
+  },
+  "edit-3": {
+   "ok": true,
+   "got": "went",
+   "finish": "stop",
+   "latency_ms": 693,
+   "cost_usd": 7.905e-05,
+   "in": 107,
+   "out": 105
+  },
+  "edit-4": {
+   "ok": true,
+   "got": "merci",
+   "finish": "stop",
+   "latency_ms": 893,
+   "cost_usd": 0.0001926,
+   "in": 112,
+   "out": 293
+  },
+  "edit-5": {
+   "ok": true,
+   "got": "receive",
+   "finish": "stop",
+   "latency_ms": 552,
+   "cost_usd": 9.795e-05,
+   "in": 109,
+   "out": 136
+  },
+  "edit-6": {
+   "ok": true,
+   "got": "modern",
+   "finish": "stop",
+   "latency_ms": 672,
+   "cost_usd": 9.855e-05,
+   "in": 109,
+   "out": 137
+  },
+  "edit-7": {
+   "ok": true,
+   "got": "apple, mango, pear",
+   "finish": "stop",
+   "latency_ms": 825,
+   "cost_usd": 0.00012765,
+   "in": 115,
+   "out": 184
+  },
+  "edit-8": {
+   "ok": true,
+   "got": "r",
+   "finish": "stop",
+   "latency_ms": 526,
+   "cost_usd": 8.835e-05,
+   "in": 109,
+   "out": 120
+  },
+  "arith-1": {
+   "ok": true,
+   "got": "72",
+   "finish": "stop",
+   "latency_ms": 686,
+   "cost_usd": 8.94e-05,
+   "in": 120,
+   "out": 119
+  },
+  "arith-2": {
+   "ok": true,
+   "got": "1000",
+   "finish": "stop",
+   "latency_ms": 728,
+   "cost_usd": 0.00012675,
+   "in": 121,
+   "out": 181
+  },
+  "arith-3": {
+   "ok": true,
+   "got": "2",
+   "finish": "stop",
+   "latency_ms": 795,
+   "cost_usd": 0.00014265,
+   "in": 123,
+   "out": 207
+  },
+  "arith-4": {
+   "ok": true,
+   "got": "17",
+   "finish": "stop",
+   "latency_ms": 644,
+   "cost_usd": 0.00013575,
+   "in": 137,
+   "out": 192
+  },
+  "arith-5": {
+   "ok": true,
+   "got": "21",
+   "finish": "stop",
+   "latency_ms": 464,
+   "cost_usd": 0.0001116,
+   "in": 128,
+   "out": 154
+  },
+  "arith-6": {
+   "ok": true,
+   "got": "2700000",
+   "finish": "stop",
+   "latency_ms": 1125,
+   "cost_usd": 0.0001941,
+   "in": 118,
+   "out": 294
+  },
+  "arith-7": {
+   "ok": true,
+   "got": "99%",
+   "finish": "stop",
+   "latency_ms": 714,
+   "cost_usd": 0.0001176,
+   "in": 120,
+   "out": 166
+  },
+  "arith-8": {
+   "ok": true,
+   "got": "24",
+   "finish": "stop",
+   "latency_ms": 636,
+   "cost_usd": 8.565e-05,
+   "in": 127,
+   "out": 111
+  },
+  "code-1": {
+   "ok": true,
+   "got": "4",
+   "finish": "stop",
+   "latency_ms": 556,
+   "cost_usd": 0.00011475,
+   "in": 129,
+   "out": 159
+  },
+  "code-2": {
+   "ok": true,
+   "got": "[1, 2, 3]",
+   "finish": "stop",
+   "latency_ms": 881,
+   "cost_usd": 0.0001599,
+   "in": 134,
+   "out": 233
+  },
+  "code-3": {
+   "ok": true,
+   "got": "O(n²)",
+   "finish": "stop",
+   "latency_ms": 538,
+   "cost_usd": 0.0001017,
+   "in": 114,
+   "out": 141
+  },
+  "code-4": {
+   "ok": true,
+   "got": "false true",
+   "finish": "stop",
+   "latency_ms": 747,
+   "cost_usd": 0.0001215,
+   "in": 146,
+   "out": 166
+  },
+  "code-5": {
+   "ok": true,
+   "got": "[2, 2, 2]",
+   "finish": "stop",
+   "latency_ms": 711,
+   "cost_usd": 0.0001572,
+   "in": 128,
+   "out": 230
+  },
+  "code-6": {
+   "ok": true,
+   "got": "1,10,9",
+   "finish": "stop",
+   "latency_ms": 1288,
+   "cost_usd": 0.00025515,
+   "in": 121,
+   "out": 395
+  },
+  "code-7": {
+   "ok": true,
+   "got": "24",
+   "finish": "stop",
+   "latency_ms": 864,
+   "cost_usd": 0.00027765,
+   "in": 139,
+   "out": 428
+  },
+  "code-8": {
+   "ok": true,
+   "got": "67",
+   "finish": "stop",
+   "latency_ms": 1260,
+   "cost_usd": 0.00025185,
+   "in": 151,
+   "out": 382
+  },
+  "logic-1": {
+   "ok": true,
+   "got": "Yes",
+   "finish": "stop",
+   "latency_ms": 808,
+   "cost_usd": 6.825e-05,
+   "in": 127,
+   "out": 82
+  },
+  "logic-2": {
+   "ok": true,
+   "got": "Sam",
+   "finish": "stop",
+   "latency_ms": 505,
+   "cost_usd": 6.915e-05,
+   "in": 121,
+   "out": 85
+  },
+  "logic-3": {
+   "ok": true,
+   "got": "Mixed",
+   "finish": "stop",
+   "latency_ms": 1155,
+   "cost_usd": 0.0002811,
+   "in": 138,
+   "out": 434
+  },
+  "logic-4": {
+   "ok": true,
+   "got": "B is a knight",
+   "finish": "stop",
+   "latency_ms": 1454,
+   "cost_usd": 0.00022905,
+   "in": 127,
+   "out": 350
+  },
+  "logic-5": {
+   "ok": true,
+   "got": "1",
+   "finish": "stop",
+   "latency_ms": 799,
+   "cost_usd": 0.00014445,
+   "in": 119,
+   "out": 211
+  },
+  "logic-6": {
+   "ok": true,
+   "got": "Chen",
+   "finish": "stop",
+   "latency_ms": 1652,
+   "cost_usd": 0.0004287,
+   "in": 130,
+   "out": 682
+  },
+  "logic-7": {
+   "ok": true,
+   "got": "3",
+   "finish": "stop",
+   "latency_ms": 528,
+   "cost_usd": 6.975e-05,
+   "in": 129,
+   "out": 84
+  },
+  "logic-8": {
+   "ok": true,
+   "got": "A and 7",
+   "finish": "stop",
+   "latency_ms": 622,
+   "cost_usd": 0.0001245,
+   "in": 162,
+   "out": 167
+  },
+  "maths-1": {
+   "ok": true,
+   "got": "807",
+   "finish": "stop",
+   "latency_ms": 1537,
+   "cost_usd": 0.00039465,
+   "in": 115,
+   "out": 629
+  },
+  "maths-2": {
+   "ok": true,
+   "got": "144",
+   "finish": "stop",
+   "latency_ms": 1200,
+   "cost_usd": 0.00029355,
+   "in": 113,
+   "out": 461
+  },
+  "maths-3": {
+   "ok": true,
+   "got": "265",
+   "finish": "stop",
+   "latency_ms": 899,
+   "cost_usd": 0.00024255,
+   "in": 121,
+   "out": 374
+  },
+  "maths-4": {
+   "ok": true,
+   "got": "540",
+   "finish": "stop",
+   "latency_ms": 1116,
+   "cost_usd": 0.0002109,
+   "in": 118,
+   "out": 322
+  },
+  "maths-5": {
+   "ok": true,
+   "got": "457",
+   "finish": "stop",
+   "latency_ms": 615,
+   "cost_usd": 0.0002511,
+   "in": 122,
+   "out": 388
+  },
+  "maths-6": {
+   "ok": true,
+   "got": "34650",
+   "finish": "stop",
+   "latency_ms": 1463,
+   "cost_usd": 0.00032595,
+   "in": 113,
+   "out": 515
+  },
+  "maths-7": {
+   "ok": true,
+   "got": "115",
+   "finish": "stop",
+   "latency_ms": 1943,
+   "cost_usd": 0.00046245,
+   "in": 111,
+   "out": 743
+  },
+  "maths-8": {
+   "ok": true,
+   "got": "96",
+   "finish": "stop",
+   "latency_ms": 1305,
+   "cost_usd": 0.0002661,
+   "in": 114,
+   "out": 415
+  },
+  "obscure-1": {
+   "ok": true,
+   "got": "1494",
+   "finish": "stop",
+   "latency_ms": 686,
+   "cost_usd": 7.845e-05,
+   "in": 111,
+   "out": 103
+  },
+  "obscure-2": {
+   "ok": true,
+   "got": "Hafnium",
+   "finish": "stop",
+   "latency_ms": 758,
+   "cost_usd": 0.0001215,
+   "in": 106,
+   "out": 176
+  },
+  "obscure-3": {
+   "ok": true,
+   "got": "Ouagadougou",
+   "finish": "stop",
+   "latency_ms": 589,
+   "cost_usd": 8.25e-05,
+   "in": 106,
+   "out": 111
+  },
+  "obscure-4": {
+   "ok": true,
+   "got": "Kurt Gödel",
+   "finish": "stop",
+   "latency_ms": 610,
+   "cost_usd": 7.08e-05,
+   "in": 112,
+   "out": 90
+  },
+  "obscure-5": {
+   "ok": true,
+   "got": "Rhea",
+   "finish": "stop",
+   "latency_ms": 833,
+   "cost_usd": 0.00011445,
+   "in": 107,
+   "out": 164
+  },
+  "obscure-6": {
+   "ok": true,
+   "got": "Mikhail Bulgakov",
+   "finish": "stop",
+   "latency_ms": 653,
+   "cost_usd": 6.66e-05,
+   "in": 108,
+   "out": 84
+  },
+  "obscure-7": {
+   "ok": true,
+   "got": "421",
+   "finish": "stop",
+   "latency_ms": 579,
+   "cost_usd": 0.00010215,
+   "in": 109,
+   "out": 143
+  },
+  "obscure-8": {
+   "ok": true,
+   "got": "June 7",
+   "finish": "stop",
+   "latency_ms": 1721,
+   "cost_usd": 0.00040725,
+   "in": 119,
+   "out": 649
+  },
+  "hard-1": {
+   "ok": true,
+   "got": "4433681958",
+   "text": "The product of 48,273 and 91,846 is 4,433,681,958.  \nANSWER: 4433681958",
+   "finish": "stop",
+   "latency_ms": 1909,
+   "cost_usd": 0.00043815,
+   "in": 109,
+   "out": 703
+  },
+  "hard-2": {
+   "ok": true,
+   "got": "21536",
+   "text": "The sum of all prime numbers less than 500 is  \n\n**21536**  \n\nANSWER: 21536",
+   "finish": "stop",
+   "latency_ms": 3744,
+   "cost_usd": 0.0009573,
+   "in": 110,
+   "out": 1568
+  },
+  "hard-3": {
+   "ok": true,
+   "got": "2373",
+   "text": "The digit 1 appears  \n\n- in the units place 433 times,  \n- in the tens place 440 times,  \n- in the hundreds place 500 times, and  \n- in the thousands place 1000 times.  \n\nAdding them gives \\(433+440+500+1000 = 2373\\).\n\n**Answer:** 2373  \n\nANSWER: 2373",
+   "finish": "stop",
+   "latency_ms": 2217,
+   "cost_usd": 0.00085665,
+   "in": 119,
+   "out": 1398
+  },
+  "hard-4": {
+   "ok": true,
+   "got": "1848",
+   "text": "The total number of unordered placements of two knights on an \\(8\\times8\\) board is  \n\n\\[\n\\binom{64}{2}= \\frac{64\\cdot63}{2}=2016 .\n\\]\n\nA pair of knights attacks each other exactly when they occupy opposite corners of a \\(2\\times3\\) (or \\(3\\times2\\)) rectangle.  \nThe board contains \\((8-1)(8-2)=7\\cdot6=42\\) such rectangles of each orientation, and each rectangle contributes 2 attacking unordered pairs. Hence the total number of attacking pairs is  \n\n\\[\n4\\,(8-1)(8-2)=4\\cdot7\\cdot6=168 .\n\\]\n\nSubtracting the attacking configurations from all configurations gives the number of non‑attacking placements:\n\n\\[\n2016-168 = 1848 .\n\\]\n\n\\[\n\\boxed{1848}\n\\]\n\nANSWER: 1848",
+   "finish": "stop",
+   "latency_ms": 2328,
+   "cost_usd": 0.00058635,
+   "in": 125,
+   "out": 946
+  },
+  "hard-5": {
+   "ok": true,
+   "got": "14**",
+   "text": "There are 14 groups of order 16 up to isomorphism.  \n\n**ANSWER: 14**",
+   "finish": "stop",
+   "latency_ms": 822,
+   "cost_usd": 0.0001077,
+   "in": 114,
+   "out": 151
+  },
+  "hard-6": {
+   "ok": true,
+   "got": "432",
+   "text": "The number of spanning trees of a complete bipartite graph \\(K_{m,n}\\) is given by  \n\n\\[\n\\tau(K_{m,n}) = m^{\\,n-1}\\, n^{\\,m-1}.\n\\]\n\nFor \\(K_{3,4}\\) we have \\(m=3\\) and \\(n=4\\):\n\n\\[\n\\tau(K_{3,4}) = 3^{4-1} \\times 4^{3-1} = 3^{3} \\times 4^{2} = 27 \\times 16 = 432.\n\\]\n\n**Answer:** 432 spanning trees.\n\nANSWER: 432",
+   "finish": "stop",
+   "latency_ms": 1972,
+   "cost_usd": 0.00018615,
+   "in": 117,
+   "out": 281
+  },
+  "hard-7": {
+   "ok": true,
+   "got": "Ivo Andrić",
+   "text": "Ivo Andrić was awarded the Nobel Prize in Literature in 1961.  \nANSWER: Ivo Andrić",
+   "finish": "stop",
+   "latency_ms": 1022,
+   "cost_usd": 0.0001137,
+   "in": 110,
+   "out": 162
+  },
+  "hard-8": {
+   "ok": false,
+   "got": "Darius Milhaud",
+   "text": "The opera “Oedipe,” which premiered in Paris in 1936, was composed by **Darius Milhaud**.  \nANSWER: Darius Milhaud",
+   "finish": "stop",
+   "latency_ms": 1402,
+   "cost_usd": 0.0003786,
+   "in": 116,
+   "out": 602
+  },
+  "hard-9": {
+   "ok": true,
+   "got": "RFC 7519",
+   "text": "The JSON Web Token (JWT) specification is defined in **RFC 7519**.\n\nANSWER: RFC 7519",
+   "finish": "stop",
+   "latency_ms": 636,
+   "cost_usd": 9.66e-05,
+   "in": 108,
+   "out": 134
+  },
+  "hard-10": {
+   "ok": true,
+   "got": "Mikhail Kalatozov",
+   "text": "The 1957 Soviet film *The Cranes Are Flying* was directed by Mikhail Kalatozov.  \nANSWER: Mikhail Kalatozov",
+   "finish": "stop",
+   "latency_ms": 577,
+   "cost_usd": 0.00010515,
+   "in": 113,
+   "out": 147
+  },
+  "hard-11": {
+   "ok": true,
+   "got": "Lahore",
+   "text": "Subrahmanyan Chandrasekhar was born in the city of Lahore.  \nANSWER: Lahore",
+   "finish": "stop",
+   "latency_ms": 1077,
+   "cost_usd": 0.00011835,
+   "in": 117,
+   "out": 168
+  },
+  "hard-12": {
+   "ok": true,
+   "got": "Halldór Laxness",
+   "text": "Halldór Laxness was the recipient of the Nobel Prize in Literature in 1955.  \nANSWER: Halldór Laxness",
+   "finish": "stop",
+   "latency_ms": 1380,
+   "cost_usd": 0.0002589,
+   "in": 110,
+   "out": 404
+  }
+ },
+ "llama3.2:1b": {
+  "fact-1": {
+   "ok": true,
+   "got": "The capital of Australia is Canberra.",
+   "text": "The capital of Australia is Canberra.",
+   "finish": "stop",
+   "latency_ms": 3529,
+   "cost_usd": 0.0,
+   "in": 57,
+   "out": 8
+  },
+  "fact-2": {
+   "ok": true,
+   "got": "Mars is known as the Red Planet.",
+   "text": "Mars is known as the Red Planet.",
+   "finish": "stop",
+   "latency_ms": 413,
+   "cost_usd": 0.0,
+   "in": 59,
+   "out": 10
+  },
+  "fact-3": {
+   "ok": true,
+   "got": "There are seven continents: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+   "text": "There are seven continents: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+   "finish": "stop",
+   "latency_ms": 1091,
+   "cost_usd": 0.0,
+   "in": 56,
+   "out": 23
+  },
+  "fact-4": {
+   "ok": true,
+   "got": "Carbon dioxide (CO2).",
+   "text": "Carbon dioxide (CO2).",
+   "finish": "stop",
+   "latency_ms": 449,
+   "cost_usd": 0.0,
+   "in": 62,
+   "out": 7
+  },
+  "fact-5": {
+   "ok": true,
+   "got": "The Mona Lisa was painted by the Italian artist Leonardo da Vinci.",
+   "text": "The Mona Lisa was painted by the Italian artist Leonardo da Vinci.",
+   "finish": "stop",
+   "latency_ms": 601,
+   "cost_usd": 0.0,
+   "in": 56,
+   "out": 14
+  },
+  "fact-6": {
+   "ok": true,
+   "got": "The chemical symbol for gold is Au.",
+   "text": "The chemical symbol for gold is Au.",
+   "finish": "stop",
+   "latency_ms": 570,
+   "cost_usd": 0.0,
+   "in": 58,
+   "out": 9
+  },
+  "fact-7": {
+   "ok": true,
+   "got": "The Pacific Ocean is the largest of the world's five oceans, covering approximately 155.6 million square kilometers (60.1 million square miles) and accounting for approximately 46% of the Earth's tota",
+   "text": "The Pacific Ocean is the largest of the world's five oceans, covering approximately 155.6 million square kilometers (60.1 million square miles) and accounting for approximately 46% of the Earth's total ocean area.",
+   "finish": "stop",
+   "latency_ms": 1849,
+   "cost_usd": 0.0,
+   "in": 58,
+   "out": 46
+  },
+  "fact-8": {
+   "ok": true,
+   "got": "Egypt.",
+   "text": "Egypt.",
+   "finish": "stop",
+   "latency_ms": 354,
+   "cost_usd": 0.0,
+   "in": 63,
+   "out": 3
+  },
+  "extract-1": {
+   "ok": true,
+   "got": "This review is positive.",
+   "text": "This review is positive.",
+   "finish": "stop",
+   "latency_ms": 470,
+   "cost_usd": 0.0,
+   "in": 161,
+   "out": 6
+  },
+  "extract-2": {
+   "ok": true,
+   "got": "INC-48213",
+   "text": "INC-48213",
+   "finish": "stop",
+   "latency_ms": 663,
+   "cost_usd": 0.0,
+   "in": 175,
+   "out": 5
+  },
+  "extract-3": {
+   "ok": true,
+   "got": "Carla will prepare the hiring plan by Friday.",
+   "text": "Carla will prepare the hiring plan by Friday.",
+   "finish": "stop",
+   "latency_ms": 873,
+   "cost_usd": 0.0,
+   "in": 141,
+   "out": 11
+  },
+  "extract-4": {
+   "ok": true,
+   "got": "According to the review, it took two people to assemble the desk.",
+   "text": "According to the review, it took two people to assemble the desk.",
+   "finish": "stop",
+   "latency_ms": 1570,
+   "cost_usd": 0.0,
+   "in": 170,
+   "out": 15
+  },
+  "extract-5": {
+   "ok": true,
+   "got": "Pune",
+   "text": "ANSWER: Pune",
+   "finish": "stop",
+   "latency_ms": 676,
+   "cost_usd": 0.0,
+   "in": 172,
+   "out": 5
+  },
+  "extract-6": {
+   "ok": true,
+   "got": "Thursday",
+   "text": "ANSWER: Thursday",
+   "finish": "stop",
+   "latency_ms": 500,
+   "cost_usd": 0.0,
+   "in": 143,
+   "out": 5
+  },
+  "extract-7": {
+   "ok": false,
+   "got": "2 pm",
+   "text": "ANSWER: 2 pm",
+   "finish": "stop",
+   "latency_ms": 840,
+   "cost_usd": 0.0,
+   "in": 177,
+   "out": 7
+  },
+  "extract-8": {
+   "ok": false,
+   "got": "None were mentioned.",
+   "text": "None were mentioned.",
+   "finish": "stop",
+   "latency_ms": 448,
+   "cost_usd": 0.0,
+   "in": 139,
+   "out": 5
+  },
+  "edit-1": {
+   "ok": true,
+   "got": "GATEWAY",
+   "text": "GATEWAY",
+   "finish": "stop",
+   "latency_ms": 349,
+   "cost_usd": 0.0,
+   "in": 60,
+   "out": 4
+  },
+  "edit-2": {
+   "ok": true,
+   "got": "The plural of \"mouse\" is \"mice\".",
+   "text": "The plural of \"mouse\" is \"mice\".",
+   "finish": "stop",
+   "latency_ms": 721,
+   "cost_usd": 0.0,
+   "in": 62,
+   "out": 12
+  },
+  "edit-3": {
+   "ok": true,
+   "got": "The past tense of 'go' is 'went'.",
+   "text": "The past tense of 'go' is 'went'.",
+   "finish": "stop",
+   "latency_ms": 758,
+   "cost_usd": 0.0,
+   "in": 59,
+   "out": 12
+  },
+  "edit-4": {
+   "ok": true,
+   "got": "Merci",
+   "text": "Merci",
+   "finish": "stop",
+   "latency_ms": 184,
+   "cost_usd": 0.0,
+   "in": 64,
+   "out": 3
+  },
+  "edit-5": {
+   "ok": true,
+   "got": "The correct spelling of the word is \"receive\".",
+   "text": "The correct spelling of the word is \"receive\".",
+   "finish": "stop",
+   "latency_ms": 585,
+   "cost_usd": 0.0,
+   "in": 61,
+   "out": 11
+  },
+  "edit-6": {
+   "ok": false,
+   "got": "Mortal",
+   "text": "Mortal",
+   "finish": "stop",
+   "latency_ms": 115,
+   "cost_usd": 0.0,
+   "in": 61,
+   "out": 3
+  },
+  "edit-7": {
+   "ok": true,
+   "got": "apple, mango, pear",
+   "text": "apple, mango, pear",
+   "finish": "stop",
+   "latency_ms": 295,
+   "cost_usd": 0.0,
+   "in": 67,
+   "out": 6
+  },
+  "edit-8": {
+   "ok": true,
+   "got": "The first letter of the word \"redis\" is R.",
+   "text": "The first letter of the word \"redis\" is R.",
+   "finish": "stop",
+   "latency_ms": 528,
+   "cost_usd": 0.0,
+   "in": 61,
+   "out": 13
+  },
+  "arith-1": {
+   "ok": true,
+   "got": "72",
+   "text": "To find the average speed, we need to divide the distance traveled by the time taken.\n\nAverage speed = Distance / Time\n= 180 km / 2.5 hours\n= 72 km/h\n\nANSWER: 72",
+   "finish": "stop",
+   "latency_ms": 2711,
+   "cost_usd": 0.0,
+   "in": 72,
+   "out": 48
+  },
+  "arith-2": {
+   "ok": true,
+   "got": "1000",
+   "text": "To find the original price, we need to divide the discounted price by (1 - discount percentage).\n\nDiscount percentage = 20%\nDiscounted price = 800 rupees\n\nOriginal price = Discounted price / (1 - discount percentage)\n= 800 / (1 - 0.20)\n= 800 / 0.80\n= 1000 rupees\n\nANSWER: 1000",
+   "finish": "stop",
+   "latency_ms": 4785,
+   "cost_usd": 0.0,
+   "in": 73,
+   "out": 83
+  },
+  "arith-3": {
+   "ok": true,
+   "got": "2",
+   "text": "To find the time it takes to fill the tank with both pipes open, we need to find the rate at which each pipe fills the tank and then add them together.\n\nRate of pipe A = 1 tank / 6 hours = 1/6 tank per hour\nRate of pipe B = 1 tank / 3 hours = 1/3 tank per hour\n\nCombined rate = Rate of pipe A + Rate of pipe B = 1/6 + 1/3 = 1/6 + 2/6 = 3/6 = 1/2 tank per hour\n\nTime to fill the tank with both pipes open = 1 tank / (1/2 tank per hour) = 2 hours\n\nANSWER: 2",
+   "finish": "stop",
+   "latency_ms": 6697,
+   "cost_usd": 0.0,
+   "in": 75,
+   "out": 155
+  },
+  "arith-4": {
+   "ok": true,
+   "got": "17",
+   "text": "To find the change, first calculate the total cost of the items. \n\n3 notebooks at 45 rupees each = 3 x 45 = 135 rupees\n4 pens at 12 rupees each = 4 x 12 = 48 rupees\nTotal cost = 135 + 48 = 183 rupees\n\nYou pay with 200 rupees, so the change is 200 - 183 = 17 rupees.\n\nANSWER: 17",
+   "finish": "stop",
+   "latency_ms": 4887,
+   "cost_usd": 0.0,
+   "in": 89,
+   "out": 98
+  },
+  "arith-5": {
+   "ok": true,
+   "got": "So, the fifth number is 21.",
+   "text": "To find the fifth number, we need to first find the sum of the four given numbers and then subtract this sum from the total sum of the five numbers.\n\nThe sum of the four given numbers is 12 + 20 + 15 + 22 = 69.\n\nThe total sum of the five numbers is 18 * 5 = 90.\n\nNow, let's subtract the sum of the four given numbers from the total sum:\n\n90 - 69 = 21.\n\nSo, the fifth number is 21.",
+   "finish": "stop",
+   "latency_ms": 4608,
+   "cost_usd": 0.0,
+   "in": 80,
+   "out": 107
+  },
+  "arith-6": {
+   "ok": false,
+   "got": "550000",
+   "text": "To find the total number of requests handled in 3 hours, we need to convert the time from hours to seconds and then multiply it by the number of requests per second.\n\n1 hour = 60 minutes\n1 hour = 60 seconds\n\n3 hours = 3 x 60 = 180 minutes\n3 hours = 3 x 60 x 60 = 21600 seconds\n\nNow, multiply the number of seconds by the number of requests per second:\n250 requests/second x 21600 seconds = 550000 requests\n\nANSWER: 550000",
+   "finish": "stop",
+   "latency_ms": 4720,
+   "cost_usd": 0.0,
+   "in": 70,
+   "out": 116
+  },
+  "arith-7": {
+   "ok": true,
+   "got": "99%",
+   "text": "To find the percentage of the original price, we need to calculate the final price after both rises and then divide it by the original price.\n\nLet's assume the original price is $100.\n\nAfter a 10% rise, the price becomes $100 + (10% of $100) = $100 + $10 = $110.\n\nAfter a 10% fall, the price becomes $110 - (10% of $110) = $110 - $11 = $99.\n\nNow, we divide the final price by the original price: $99 / $100 = 0.99, which is equivalent to 99%.\n\nANSWER: 99%",
+   "finish": "stop",
+   "latency_ms": 5799,
+   "cost_usd": 0.0,
+   "in": 72,
+   "out": 135
+  },
+  "arith-8": {
+   "ok": true,
+   "got": "24",
+   "text": "Let's denote Meera's current age as M and Ravi's current age as R. We know that R = 2M.\n\nIn 6 years, Meera's age will be M + 6, and Ravi's age will be R + 6. According to the problem, their ages in 6 years will add up to 48, so we can write the equation:\n\nM + 6 + R + 6 = 48\n\nCombine like terms:\n\nM + R + 12 = 48\n\nSubtract 12 from both sides:\n\nM + R = 36\n\nSubstitute R = 2M:\n\nM + 2M = 36\n\nCombine like terms:\n\n3M = 36\n\nDivide both sides by 3:\n\nM = 12\n\nNow that we know Meera's current age, we can find Ravi's current age:\n\nR = 2M\nR = 2(12)\nR = 24\n\nANSWER: 24",
+   "finish": "stop",
+   "latency_ms": 6721,
+   "cost_usd": 0.0,
+   "in": 80,
+   "out": 206
+  },
+  "code-1": {
+   "ok": false,
+   "got": "3",
+   "text": "ANSWER: 3",
+   "finish": "stop",
+   "latency_ms": 424,
+   "cost_usd": 0.0,
+   "in": 81,
+   "out": 6
+  },
+  "code-2": {
+   "ok": false,
+   "got": "None",
+   "text": "ANSWER: None",
+   "finish": "stop",
+   "latency_ms": 289,
+   "cost_usd": 0.0,
+   "in": 86,
+   "out": 5
+  },
+  "code-3": {
+   "ok": true,
+   "got": "The worst-case time complexity of quicksort is O(n^2).",
+   "text": "The worst-case time complexity of quicksort is O(n^2).",
+   "finish": "stop",
+   "latency_ms": 451,
+   "cost_usd": 0.0,
+   "in": 66,
+   "out": 15
+  },
+  "code-4": {
+   "ok": false,
+   "got": "false",
+   "text": "ANSWER: false",
+   "finish": "stop",
+   "latency_ms": 287,
+   "cost_usd": 0.0,
+   "in": 98,
+   "out": 5
+  },
+  "code-5": {
+   "ok": false,
+   "got": "None",
+   "text": "ANSWER: None",
+   "finish": "stop",
+   "latency_ms": 233,
+   "cost_usd": 0.0,
+   "in": 79,
+   "out": 5
+  },
+  "code-6": {
+   "ok": false,
+   "got": "1",
+   "text": "ANSWER: 1",
+   "finish": "stop",
+   "latency_ms": 214,
+   "cost_usd": 0.0,
+   "in": 72,
+   "out": 6
+  },
+  "code-7": {
+   "ok": false,
+   "got": "0",
+   "text": "ANSWER: 0",
+   "finish": "stop",
+   "latency_ms": 275,
+   "cost_usd": 0.0,
+   "in": 91,
+   "out": 6
+  },
+  "code-8": {
+   "ok": false,
+   "got": "171",
+   "text": "ANSWER: 171",
+   "finish": "stop",
+   "latency_ms": 368,
+   "cost_usd": 0.0,
+   "in": 103,
+   "out": 6
+  },
+  "logic-1": {
+   "ok": true,
+   "got": "Yes.",
+   "text": "Yes.",
+   "finish": "stop",
+   "latency_ms": 186,
+   "cost_usd": 0.0,
+   "in": 79,
+   "out": 3
+  },
+  "logic-2": {
+   "ok": false,
+   "got": "So, the order of height from tallest to shortest is: Raj, Sam, Tom, Lee.",
+   "text": "To find the second tallest person, we need to determine the order of height from tallest to shortest.\n\n1. Raj is taller than Lee.\n2. Sam is taller than Raj.\n3. Tom is taller than Sam.\n4. Lee is shorter than Tom.\n\nSo, the order of height from tallest to shortest is: Raj, Sam, Tom, Lee.",
+   "finish": "stop",
+   "latency_ms": 2094,
+   "cost_usd": 0.0,
+   "in": 73,
+   "out": 73
+  },
+  "logic-3": {
+   "ok": false,
+   "got": "Since every label is wrong, the Mixed box must actually be labelled \"Bananas\".",
+   "text": "Since every label is wrong, the Mixed box must actually be labelled \"Bananas\".",
+   "finish": "stop",
+   "latency_ms": 566,
+   "cost_usd": 0.0,
+   "in": 91,
+   "out": 18
+  },
+  "logic-4": {
+   "ok": false,
+   "got": "B",
+   "text": "If A is a knight, then A's statement \"We are both knaves\" is true, which means B is also a knight. But if B is a knight, then B's statement \"We are both knaves\" is false, which means A is a knave. Therefore, A is a knight and B is a knave.\n\nANSWER: B",
+   "finish": "stop",
+   "latency_ms": 3086,
+   "cost_usd": 0.0,
+   "in": 79,
+   "out": 75
+  },
+  "logic-5": {
+   "ok": true,
+   "got": "Sally has 1 sister.",
+   "text": "To find the number of Sally's sisters, we need to subtract the number of brothers she has from the total number of sisters. \n\nNumber of brothers: 3\nNumber of sisters: 2 (since each brother has 2 sisters)\n\n3 (brothers) - 2 (sisters) = 1\n\nSally has 1 sister.",
+   "finish": "stop",
+   "latency_ms": 2514,
+   "cost_usd": 0.0,
+   "in": 71,
+   "out": 73
+  },
+  "logic-6": {
+   "ok": true,
+   "got": "So, Chen comes third.",
+   "text": "To determine who comes third, we need to analyze the given information:\n\n1. Asha beats Bala.\n2. Chen finishes right after Asha.\n3. Dev finishes last.\n4. Esha beats Asha.\n\nFrom point 1, we know Asha beats Bala, so Bala must come first.\n\nFrom point 2, we know Chen finishes right after Asha, so Chen must come second.\n\nFrom point 3, we know Dev finishes last, so Dev must come third.\n\nFrom point 4, we know Esha beats Asha, so Esha must come fourth.\n\nTherefore, the order from first to fourth is: Bala, Chen, Asha, Esha, Dev.\n\nSo, Chen comes third.",
+   "finish": "stop",
+   "latency_ms": 5387,
+   "cost_usd": 0.0,
+   "in": 83,
+   "out": 152
+  },
+  "logic-7": {
+   "ok": false,
+   "got": "4",
+   "text": "You can use the following approach:\n\n1. Weigh 6 balls against each other. If the heavier ball is on the side with more balls, it's heavier. If it's on the side with fewer balls, it's lighter.\n2. Weigh 3 balls against each other. If the heavier ball is on one side, it's heavier. If it's on the other side, it's lighter.\n3. Weigh 2 balls against each other. If the heavier ball is on one side, it's heavier. If it's on the other side, it's lighter.\n4. Weigh 1 ball against the heavier ball. If it's heavier, it's the heavier ball. If it's lighter, it's the lighter ball.\n\nThis approach ensures that you're always comparing the heavier ball to the heavier ball, which guarantees that you'll find the heavier ball in the end.\n\nANSWER: 4",
+   "finish": "stop",
+   "latency_ms": 7843,
+   "cost_usd": 0.0,
+   "in": 81,
+   "out": 189
+  },
+  "logic-8": {
+   "ok": false,
+   "got": "To test the rule, you need to turn over the cards with vowels on one side. The cards with vowels are the 4 and the A.",
+   "text": "To test the rule, you need to turn over the cards with vowels on one side. The cards with vowels are the 4 and the A.",
+   "finish": "stop",
+   "latency_ms": 1348,
+   "cost_usd": 0.0,
+   "in": 114,
+   "out": 31
+  },
+  "maths-1": {
+   "ok": false,
+   "got": "Therefore, the remainder when 7^2025 is divided by 1000 is 801.",
+   "text": "To find the remainder when 7^2025 is divided by 1000, we can use the concept of modular arithmetic and the fact that 7^4 ≡ 2401 ≡ 401 (mod 1000).\n\nWe can express 7^2025 as (7^4)^506, which is equivalent to 401^506 (mod 1000).\n\nSince 401^2 ≡ 801 (mod 1000), we can further simplify 401^506 as (401^2)^253 (mod 1000), which is equivalent to 801^253 (mod 1000).\n\nNow, we can use the fact that 801^2 ≡ 801 (mod 1000) to simplify 801^253 as (801^2)^126.5 (mod 1000), which is equivalent to 801^126.5 ≡ 801 (mod 1000).\n\nTherefore, the remainder when 7^2025 is divided by 1000 is 801.",
+   "finish": "stop",
+   "latency_ms": 7494,
+   "cost_usd": 0.0,
+   "in": 67,
+   "out": 212
+  },
+  "maths-2": {
+   "ok": false,
+   "got": "This will output the correct answer.",
+   "text": "To solve this problem, we can use a recursive approach. Let's define a function `count` that takes an integer `n` as input and returns the number of `n`-bit binary strings with no two consecutive 1s.\n\nThe base case is when `n` is 0 or 1, in which case there is only one string (either 0 or 1).\n\nFor `n` greater than 1, we can form a `n`-bit binary string by appending either 0 or 1 to a `(n-1)`-bit binary string. However, we cannot append 1 to a `(n-1)`-bit binary string if the last two bits are 1, because it would result in a string with two consecutive 1s.\n\nTherefore, the number of `n`-bit binary strings with no two consecutive 1s is `count(n-1) + count(n-2)`, where `count(n)` is the number of `n`-bit binary strings with no two consecutive 1s.\n\nWe can use dynamic programming to calculate `count(n)` recursively. The `count` function is defined as:\n\n```python\ndef count(n):\n    if n == 0 or n == 1:\n        return 1\n    else:\n        return count(n-1) + count(n-2)\n```\n\nThis function works by recursively calculating the number of `n`-bit binary strings with no two consecutive 1s for `n-1` and `n-2` cases.\n\nTo find the total number of `10`-bit binary strings with no two consecutive 1s, we can call the `count` function with `n=10`:\n\n```python\nprint(count(10))\n```\n\nThis will output the correct answer.",
+   "finish": "stop",
+   "latency_ms": 11861,
+   "cost_usd": 0.0,
+   "in": 65,
+   "out": 373
+  },
+  "maths-3": {
+   "ok": false,
+   "got": "325",
+   "text": "To solve this problem, we can use the concept of derangements. A derangement is a permutation of objects in which none of the objects appear in their original positions.\n\nThe number of derangements of 6 objects can be calculated using the formula:\n\n!n = n! * (1 - 1/1! + 1/2! - 1/3! + ... + ((-1)^n)/n!)\n\nwhere !n is the number of derangements of n objects.\n\nPlugging in n = 6, we get:\n\n!6 = 6! * (1 - 1/1! + 1/2! - 1/3! + 1/4! - 1/5! + 1/6!)\n= 720 * (1 - 1 + 1/2 - 1/6 + 1/24 - 1/120 + 1/720)\n= 720 * (1/2 - 1/6 + 1/24 - 1/120 + 1/720)\n= 720 * (360/720 - 120/720 + 30/720 - 6/720 + 1/720)\n= 720 * 325/720\n= 325\n\nSo, there are 325 ways to put 6 letters into 6 addressed envelopes so that none is in the right one.\n\nANSWER: 325",
+   "finish": "stop",
+   "latency_ms": 8421,
+   "cost_usd": 0.0,
+   "in": 73,
+   "out": 297
+  },
+  "maths-4": {
+   "ok": false,
+   "got": "Therefore, there are 17/3 functions from a set of 6 elements to a set of 3 elements that are onto.",
+   "text": "To find the number of functions from a set of 6 elements to a set of 3 elements that are onto, we can use the concept of Stirling numbers of the second kind (S(n, k)).\n\nThe number of onto functions from a set of n elements to a set of k elements is given by:\n\nS(n, k) = (1/k!) \\* ∑(i=0 to k) (-1)^(k-i) \\* (k choose i) \\* (n choose k-i)\n\nIn this case, n = 6 and k = 3.\n\nPlugging in the values, we get:\n\nS(6, 3) = (1/3!) \\* ∑(i=0 to 3) (-1)^(3-i) \\* (3 choose i) \\* (6 choose 3-i)\n= (1/6) \\* (4 \\* 3 \\* 2 \\* 1 + 3 \\* 2 \\* 1 + 3 \\* 1 + 1)\n= (1/6) \\* (24 + 6 + 3 + 1)\n= (1/6) \\* 34\n= 34/6\n= 17/3\n\nTherefore, there are 17/3 functions from a set of 6 elements to a set of 3 elements that are onto.",
+   "finish": "stop",
+   "latency_ms": 8499,
+   "cost_usd": 0.0,
+   "in": 70,
+   "out": 294
+  },
+  "maths-5": {
+   "ok": false,
+   "got": "336",
+   "text": "To find the number of integers from 1 to 1000 that are divisible by none of 3, 5, and 7, we need to find the number of integers that are not divisible by 3, 5, or 7.\n\nFirst, let's find the number of integers that are divisible by 3, 5, or 7.\n\n- The number of integers divisible by 3 is 1000/3 = 333 (rounded down).\n- The number of integers divisible by 5 is 1000/5 = 200.\n- The number of integers divisible by 7 is 1000/7 = 142 (rounded down).\n\nHowever, we have counted the integers that are divisible by more than one of 3, 5, or 7 multiple times. To correct this, we need to use the principle of inclusion-exclusion.\n\n- The number of integers divisible by 3 and 5 is 1000/15 = 66 (rounded down).\n- The number of integers divisible by 3 and 7 is 1000/21 = 47 (rounded down).\n- The number of integers divisible by 5 and 7 is 1000/35 = 28 (rounded down).\n- The number of integers divisible by 3, 5, and 7 is 1000/105 = 9 (rounded down).\n\nNow, we can apply the principle of inclusion-exclusion:\n\nTotal divisible by 3, 5, or 7 = (divisible by 3) + (divisible by 5) + (divisible by 7) - (divisible by 3 and 5) - (divisible by 3 and 7) - (divisible by 5 and 7) + (divisible by 3, 5, and 7)\n= 333 + 200 + 142 - 66 - 47 - 28 + 9\n= 664\n\nNow, we can find the number of integers from 1 to 1000 that are not divisible by 3, 5, or 7:\n\nTotal integers from 1 to 1000 = 1000\nTotal integers divisible by 3, 5, or 7 = 664\nTherefore, the number of integers from 1 to 1000 that are not divisible by 3, 5, or 7 = 1000 - 664 = 336.\n\nANSWER: 336",
+   "finish": "stop",
+   "latency_ms": 15306,
+   "cost_usd": 0.0,
+   "in": 74,
+   "out": 512
+  },
+  "maths-6": {
+   "ok": false,
+   "got": "69,194,400",
+   "text": "To find the number of distinct arrangements of the letters of MISSISSIPPI, we first need to count the total number of letters, which is 11. Then, we need to consider the repeating letters.\n\nThe letter \"S\" appears 4 times, the letter \"I\" appears 4 times, and the letters \"M\", \"P\", and \"P\" each appear once. The letter \"T\" appears only once.\n\nThe formula for permutations of a set of objects with repeating elements is:\n\nTotal number of letters! / (Number of repetitions of each letter!)\n\nSo, the total number of distinct arrangements is:\n\n11! / (4! * 4!)\n\nFirst, calculate the factorial of 11:\n11! = 11 * 10 * 9 * 8 * 7 * 6 * 5 * 4 * 3 * 2 * 1 = 39,916,800\n\nNext, calculate the factorial of 4:\n4! = 4 * 3 * 2 * 1 = 24\n\nNow, divide the total number of letters factorial by the product of the repeating letter factorials:\n39,916,800 / (24 * 24) = 39,916,800 / 576 = 69,194,400\n\nANSWER: 69,194,400",
+   "finish": "stop",
+   "latency_ms": 8721,
+   "cost_usd": 0.0,
+   "in": 65,
+   "out": 274
+  },
+  "maths-7": {
+   "ok": false,
+   "got": "6",
+   "text": "To solve this problem, we need to find a pattern in the last digits of powers of 2.\n\n2^1 = 2\n2^2 = 4\n2^3 = 8\n2^4 = 16 (last digit is 6)\n2^5 = 32 (last digit is 2)\n2^6 = 64 (last digit is 4)\n2^7 = 128 (last digit is 8)\n2^8 = 256 (last digit is 6)\n2^9 = 512 (last digit is 2)\n2^10 = 1024 (last digit is 4)\n2^11 = 2048 (last digit is 8)\n2^12 = 4096 (last digit is 6)\n2^13 = 8192 (last digit is 2)\n2^14 = 16384 (last digit is 4)\n2^15 = 32768 (last digit is 8)\n2^16 = 65536 (last digit is 6)\n2^17 = 131072 (last digit is 2)\n2^18 = 262144 (last digit is 4)\n2^19 = 524288 (last digit is 8)\n2^20 = 1048576 (last digit is 6)\n\nWe can see that the last digit repeats every 4 powers of 2. Since 100 is a multiple of 4, the last digit of 2^100 is 6.\n\nNow, let's find the sum of the digits of 6:\n6 = 6\n\nANSWER: 6",
+   "finish": "stop",
+   "latency_ms": 9884,
+   "cost_usd": 0.0,
+   "in": 63,
+   "out": 338
+  },
+  "maths-8": {
+   "ok": false,
+   "got": "75",
+   "text": "To find the positive integers up to 360 that are coprime to 360, we need to find the prime factorization of 360. \n\n360 = 2^3 * 3^2 * 5\n\nThe coprime numbers will not have any factors of 2, 3, or 5. \n\nThe total number of positive integers up to 360 is 360.\n\nThe numbers that are not coprime to 360 are those divisible by 2, 3, or 5. \n\nThe numbers divisible by 2 are 2, 4, 6, ..., 348.\nThe numbers divisible by 3 are 3, 6, 9, ..., 348.\nThe numbers divisible by 5 are 5, 10, 15, ..., 350.\n\nThere are 174 numbers divisible by 2, 87 numbers divisible by 3, and 69 numbers divisible by 5.\n\nHowever, we have counted the numbers divisible by 2*3, 2*5, and 3*5 twice. \n\nThe numbers divisible by 2*3 are 6, 12, 18, ..., 348.\nThe numbers divisible by 2*5 are 10, 20, 30, ..., 350.\nThe numbers divisible by 3*5 are 15, 30, 45, ..., 345.\n\nThere are 46 numbers divisible by 2*3, 43 numbers divisible by 2*5, and 34 numbers divisible by 3*5.\n\nWe need to subtract the numbers divisible by 2*3, 2*5, and 3*5 from the total count of numbers up to 360.\n\nThe total number of positive integers up to 360 that are coprime to 360 is 360 - (174 + 87 + 69) + (46 + 43 + 34).\n\n360 - 402 + 123 = 75.\n\nANSWER: 75",
+   "finish": "stop",
+   "latency_ms": 11805,
+   "cost_usd": 0.0,
+   "in": 66,
+   "out": 413
+  },
+  "obscure-1": {
+   "ok": true,
+   "got": "The Treaty of Tordesillas was signed in 1494.",
+   "text": "The Treaty of Tordesillas was signed in 1494.",
+   "finish": "stop",
+   "latency_ms": 373,
+   "cost_usd": 0.0,
+   "in": 62,
+   "out": 14
+  },
+  "obscure-2": {
+   "ok": false,
+   "got": "Osmium has atomic number 76, but the element with atomic number 72 is Technetium.",
+   "text": "Osmium has atomic number 76, but the element with atomic number 72 is Technetium.",
+   "finish": "stop",
+   "latency_ms": 625,
+   "cost_usd": 0.0,
+   "in": 58,
+   "out": 23
+  },
+  "obscure-3": {
+   "ok": true,
+   "got": "The capital of Burkina Faso is Ouagadougou.",
+   "text": "The capital of Burkina Faso is Ouagadougou.",
+   "finish": "stop",
+   "latency_ms": 402,
+   "cost_usd": 0.0,
+   "in": 60,
+   "out": 15
+  },
+  "obscure-4": {
+   "ok": false,
+   "got": "Alonzo Church proved the incompleteness theorems in 1931.",
+   "text": "Alonzo Church proved the incompleteness theorems in 1931.",
+   "finish": "stop",
+   "latency_ms": 520,
+   "cost_usd": 0.0,
+   "in": 64,
+   "out": 18
+  },
+  "obscure-5": {
+   "ok": false,
+   "got": "The second-largest moon of Saturn is Enceladus.",
+   "text": "The second-largest moon of Saturn is Enceladus.",
+   "finish": "stop",
+   "latency_ms": 403,
+   "cost_usd": 0.0,
+   "in": 59,
+   "out": 13
+  },
+  "obscure-6": {
+   "ok": true,
+   "got": "The novel 'The Master and Margarita' was written by Mikhail Bulgakov.",
+   "text": "The novel 'The Master and Margarita' was written by Mikhail Bulgakov.",
+   "finish": "stop",
+   "latency_ms": 503,
+   "cost_usd": 0.0,
+   "in": 62,
+   "out": 18
+  },
+  "obscure-7": {
+   "ok": false,
+   "got": "The HTTP status code 403 means 'Misdirected Request'.",
+   "text": "The HTTP status code 403 means 'Misdirected Request'.",
+   "finish": "stop",
+   "latency_ms": 391,
+   "cost_usd": 0.0,
+   "in": 61,
+   "out": 14
+  },
+  "obscure-8": {
+   "ok": false,
+   "got": "So, the date exactly 100 days after 28 February 2024 is 28 March 2024.",
+   "text": "To find the date exactly 100 days after 28 February 2024, we need to calculate the number of days in 100 days and add it to the initial date.\n\nThere are 365 days in a year. \n\n100 days is equal to 100 / 365 * 365 = 100 * 1.027 = 102.7 days.\n\nAdding 102.7 days to 28 February 2024:\n\n- February has 28 days, so we add 102.7 days to 28, which is 102.7 + 28 = 130.7 days.\n- 130.7 days is equal to 130.7 / 365 * 365 = 130.7 * 1.027 = 135.0 days.\n- 135 days after 28 February 2024 is 28 March 2024.\n\nSo, the date exactly 100 days after 28 February 2024 is 28 March 2024.",
+   "finish": "stop",
+   "latency_ms": 6038,
+   "cost_usd": 0.0,
+   "in": 71,
+   "out": 202
+  },
+  "hard-1": {
+   "ok": false,
+   "got": "48273 * 91846 = 4,479,111,058",
+   "text": "48273 * 91846 = 4,479,111,058",
+   "finish": "stop",
+   "latency_ms": 451,
+   "cost_usd": 0.0,
+   "in": 61,
+   "out": 16
+  },
+  "hard-2": {
+   "ok": false,
+   "got": "7124",
+   "text": "To find the sum of all prime numbers below 500, we first need to identify all prime numbers below 500. \n\nThe prime numbers below 500 are: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499.\n\nNow, let's calculate the sum of these prime numbers:\n\n2 + 3 + 5 + 7 + 11 + 13 + 17 + 19 + 23 + 29 + 31 + 37 + 41 + 43 + 47 + 53 + 59 + 61 + 67 + 71 + 73 + 79 + 83 + 89 + 97 + 101 + 103 + 107 + 109 + 113 + 127 + 131 + 137 + 139 + 149 + 151 + 157 + 163 + 167 + 173 + 179 + 181 + 191 + 193 + 197 + 199 + 211 + 223 + 227 + 229 + 233 + 239 + 241 + 251 + 257 + 263 + 269 + 271 + 277 + 281 + 283 + 293 + 307 + 311 + 313 + 317 + 331 + 337 + 347 + 349 + 353 + 359 + 367 + 373 + 379 + 383 + 389 + 397 + 401 + 409 + 419 + 421 + 431 + 433 + 439 + 443 + 449 + 457 + 461 + 463 + 467 + 479 + 487 + 491 + 499 = 7124\n\nANSWER: 7124",
+   "finish": "stop",
+   "latency_ms": 19532,
+   "cost_usd": 0.0,
+   "in": 62,
+   "out": 625
+  },
+  "hard-3": {
+   "ok": false,
+   "got": "Therefore, the digit 1 is written 130 times when listing all integers from 1 to 4321.",
+   "text": "To solve this problem, we need to count the number of times the digit 1 appears in the numbers from 1 to 4321.\n\nFirst, let's count the numbers that have 1 as the first digit: 100, 101, ..., 191, 201, ..., 291, 301, ..., 391, 401, ..., 491, 501, ..., 591, 601, ..., 691, 701, ..., 791, 801, ..., 891, 901, 1001, ..., 1111, ..., 1211, ..., 1311, ..., 1411, ..., 1511, ..., 1611, ..., 1711, ..., 1811, ..., 1911.\n\nThere are 100 numbers with 1 as the first digit.\n\nNext, let's count the numbers that have 1 as the second digit: 10, 11, ..., 19, 21, ..., 29, ..., 101, ..., 111, ..., 121, ..., 131, ..., 141, ..., 151, ..., 161, ..., 171, ..., 181, ..., 191.\n\nThere are 10 numbers with 1 as the second digit.\n\nNext, let's count the numbers that have 1 as the third digit: 100, 101, ..., 109, 110, ..., 119, ..., 101, ..., 111, ..., 121, ..., 131, ..., 141, ..., 151, ..., 161, ..., 171, ..., 181, ..., 191.\n\nThere are 10 numbers with 1 as the third digit.\n\nNext, let's count the numbers that have 1 as the fourth digit: 100, 101, ..., 109, 110, ..., 119, ..., 100, ..., 110, ..., 119, ..., 100, ..., 110, ..., 100.\n\nThere are 10 numbers with 1 as the fourth digit.\n\nNext, let's count the numbers that have 1 as the fifth digit: 100, 101, ..., 191, 201, ..., 291, 301, ..., 391, 401, ..., 491, 501, ..., 591, 601, ..., 691, 701, ..., 791, 801, ..., 891, 901, 1001, ..., 1111, ..., 1211, ..., 1311, ..., 1411, ..., 1511, ..., 1611, ..., 1711, ..., 1811, ..., 1911.\n\nThere are 10 numbers with 1 as the fifth digit.\n\nNow, let's add up the counts: 100 + 10 + 10 + 10 = 130.\n\nTherefore, the digit 1 is written 130 times when listing all integers from 1 to 4321.",
+   "finish": "stop",
+   "latency_ms": 19183,
+   "cost_usd": 0.0,
+   "in": 71,
+   "out": 599
+  },
+  "hard-4": {
+   "ok": false,
+   "got": "(8 x 8) /",
+   "text": "To solve this problem, we need to consider the placement of the two knights on the chessboard such that they do not attack each other.\n\nSince the knights are identical, we can fix the position of one knight on the board and then count the number of ways to place the second knight.\n\nThere are 64 squares on the chessboard, and we can place the first knight on any of these squares. However, since the knights are identical, we need to divide by 2 to avoid counting the same position twice.\n\nAfter placing the first knight, there are 63 squares remaining where the second knight can be placed such that it does not attack the first knight.\n\nHowever, we need to consider the fact that the knights can be placed on any row and column, not just the first row and column. This means that we need to multiply the number of ways to place the second knight by the number of rows and columns where it can be placed.\n\nThere are 8 rows and 8 columns where the second knight can be placed such that it does not attack the first knight. Therefore, the total number of ways to place the two knights is:\n\n(8 x 8) / 2 x 8 x 8 = 2048 / 32 = 64\n\nHowever, this is not the correct answer. We need to consider the fact that the knights can be placed on any square of the chessboard, not just the squares that are not on the same row or column as the first knight.\n\nThere are 64 squares on the chessboard, and we can place the first knight on any of these squares. However, since the knights are identical, we need to divide by 2 to avoid counting the same position twice.\n\nAfter placing the first knight, there are 63 squares remaining where the second knight can be placed such that it does not attack the first knight.\n\nHowever, we need to consider the fact that the knights can be placed on any square of the chessboard, not just the squares that are not on the same row or column as the first knight. This means that we need to multiply the number of ways to place the second knight by the number of rows and columns where it can be placed.\n\nThere are 8 rows and 8 columns where the second knight can be placed such that it does not attack the first knight. Therefore, the total number of ways to place the two knights is:\n\n(8 x 8) / 2 x 8 x 8 = 64\n\nHowever, this is still not the correct answer. We need to consider the fact that the knights can be placed on any square of the chessboard, not just the squares that are not on the same row or column as the first knight.\n\nThere are 64 squares on the chessboard, and we can place the first knight on any of these squares. However, since the knights are identical, we need to divide by 2 to avoid counting the same position twice.\n\nAfter placing the first knight, there are 63 squares remaining where the second knight can be placed such that it does not attack the first knight.\n\nHowever, we need to consider the fact that the knights can be placed on any square of the chessboard, not just the squares that are not on the same row or column as the first knight. This means that we need to multiply the number of ways to place the second knight by the number of rows and columns where it can be placed.\n\nThere are 8 rows and 8 columns where the second knight can be placed such that it does not attack the first knight. Therefore, the total number of ways to place the two knights is:\n\n(8 x 8) / 2 x 8 x 8 = 64\n\nHowever, this is still not the correct answer. We need to consider the fact that the knights can be placed on any square of the chessboard, not just the squares that are not on the same row or column as the first knight.\n\nThere are 64 squares on the chessboard, and we can place the first knight on any of these squares. However, since the knights are identical, we need to divide by 2 to avoid counting the same position twice.\n\nAfter placing the first knight, there are 63 squares remaining where the second knight can be placed such that it does not attack the first knight.\n\nHowever, we need to consider the fact that the knights can be placed on any square of the chessboard, not just the squares that are not on the same row or column as the first knight. This means that we need to multiply the number of ways to place the second knight by the number of rows and columns where it can be placed.\n\nThere are 8 rows and 8 columns where the second knight can be placed such that it does not attack the first knight. Therefore, the total number of ways to place the two knights is:\n\n(8 x 8) / 2 x 8 x 8 = 64\n\nHowever, this is still not the correct answer. We need to consider the fact that the knights can be placed on any square of the chessboard, not just the squares that are not on the same row or column as the first knight.\n\nThere are 64 squares on the chessboard, and we can place the first knight on any of these squares. However, since the knights are identical, we need to divide by 2 to avoid counting the same position twice.\n\nAfter placing the first knight, there are 63 squares remaining where the second knight can be placed such that it does not attack the first knight.\n\nHowever, we need to consider the fact that the knights can be placed on any square of the chessboard, not just the squares that are not on the same row or column as the first knight. This means that we need to multiply the number of ways to place the second knight by the number of rows and columns where it can be placed.\n\nThere are 8 rows and 8 columns where the second knight can be placed such that it does not attack the first knight. Therefore, the total number of ways to place the two knights is:\n\n(8 x 8) / 2 x 8 x 8 = 64\n\nHowever, this is still not the correct answer. We need to consider the fact that the knights can be placed on any square of the chessboard, not just the squares that are not on the same row or column as the first knight.\n\nThere are 64 squares on the chessboard, and we can place the first knight on any of these squares. However, since the knights are identical, we need to divide by 2 to avoid counting the same position twice.\n\nAfter placing the first knight, there are 63 squares remaining where the second knight can be placed such that it does not attack the first knight.\n\nHowever, we need to consider the fact that the knights can be placed on any square of the chessboard, not just the squares that are not on the same row or column as the first knight. This means that we need to multiply the number of ways to place the second knight by the number of rows and columns where it can be placed.\n\nThere are 8 rows and 8 columns where the second knight can be placed such that it does not attack the first knight. Therefore, the total number of ways to place the two knights is:\n\n(8 x 8) / 2 x 8 x 8 = 64\n\nHowever, this is still not the correct answer. We need to consider the fact that the knights can be placed on any square of the chessboard, not just the squares that are not on the same row or column as the first knight.\n\nThere are 64 squares on the chessboard, and we can place the first knight on any of these squares. However, since the knights are identical, we need to divide by 2 to avoid counting the same position twice.\n\nAfter placing the first knight, there are 63 squares remaining where the second knight can be placed such that it does not attack the first knight.\n\nHowever, we need to consider the fact that the knights can be placed on any square of the chessboard, not just the squares that are not on the same row or column as the first knight. This means that we need to multiply the number of ways to place the second knight by the number of rows and columns where it can be placed.\n\nThere are 8 rows and 8 columns where the second knight can be placed such that it does not attack the first knight. Therefore, the total number of ways to place the two knights is:\n\n(8 x 8) / 2 x 8 x 8 = 64\n\nHowever, this is still not the correct answer. We need to consider the fact that the knights can be placed on any square of the chessboard, not just the squares that are not on the same row or column as the first knight.\n\nThere are 64 squares on the chessboard, and we can place the first knight on any of these squares. However, since the knights are identical, we need to divide by 2 to avoid counting the same position twice.\n\nAfter placing the first knight, there are 63 squares remaining where the second knight can be placed such that it does not attack the first knight.\n\nHowever, we need to consider the fact that the knights can be placed on any square of the chessboard, not just the squares that are not on the same row or column as the first knight. This means that we need to multiply the number of ways to place the second knight by the number of rows and columns where it can be placed.\n\nThere are 8 rows and 8 columns where the second knight can be placed such that it does not attack the first knight. Therefore, the total number of ways to place the two knights is:\n\n(8 x 8) /",
+   "finish": "length",
+   "latency_ms": 71648,
+   "cost_usd": 0.0,
+   "in": 77,
+   "out": 2000
+  },
+  "hard-5": {
+   "ok": false,
+   "got": "6",
+   "text": "To find the number of groups of order 16 up to isomorphism, we need to consider the possible structures of such groups.\n\nA group of order 16 can be either cyclic or non-cyclic. \n\nIf it's cyclic, it must be of the form \\( \\mathbb{Z}_{16} \\), where every element is a multiple of 16. \n\nIf it's non-cyclic, it must be isomorphic to one of the following groups: \n\n- \\( \\mathbb{Z}_{8} \\times \\mathbb{Z}_{2} \\)\n- \\( \\mathbb{Z}_{4} \\times \\mathbb{Z}_{4} \\)\n- \\( \\mathbb{Z}_{2} \\times \\mathbb{Z}_{8} \\)\n- \\( \\mathbb{Z}_{4} \\times \\mathbb{Z}_{2} \\times \\mathbb{Z}_{2} \\)\n- \\( \\mathbb{Z}_{2} \\times \\mathbb{Z}_{2} \\times \\mathbb{Z}_{2} \\)\n\nThese are all the possible non-cyclic groups of order 16 up to isomorphism.\n\nANSWER: 6",
+   "finish": "stop",
+   "latency_ms": 7114,
+   "cost_usd": 0.0,
+   "in": 66,
+   "out": 251
+  },
+  "hard-6": {
+   "ok": false,
+   "got": "54",
+   "text": "To find the number of spanning trees in the complete bipartite graph K(3,4), we can use the formula:\n\nNumber of spanning trees = (Number of edges in the graph) * (Number of edges in the complement graph)\n\nThe complete bipartite graph K(3,4) has 6 edges.\n\nThe complement graph of K(3,4) has 9 edges.\n\nNumber of spanning trees = 6 * 9 = 54\n\nANSWER: 54",
+   "finish": "stop",
+   "latency_ms": 2978,
+   "cost_usd": 0.0,
+   "in": 69,
+   "out": 101
+  },
+  "hard-7": {
+   "ok": false,
+   "got": "The Nobel Prize in Literature for 1961 was awarded to Samuel Beckett.",
+   "text": "The Nobel Prize in Literature for 1961 was awarded to Samuel Beckett.",
+   "finish": "stop",
+   "latency_ms": 578,
+   "cost_usd": 0.0,
+   "in": 62,
+   "out": 17
+  },
+  "hard-8": {
+   "ok": false,
+   "got": "I'm unable to identify who composed the opera 'Oedipe', first performed in Paris in 1936.",
+   "text": "I'm unable to identify who composed the opera 'Oedipe', first performed in Paris in 1936.",
+   "finish": "stop",
+   "latency_ms": 696,
+   "cost_usd": 0.0,
+   "in": 68,
+   "out": 24
+  },
+  "hard-9": {
+   "ok": true,
+   "got": "RFC 7519 defines JSON Web Token (JWT).",
+   "text": "RFC 7519 defines JSON Web Token (JWT).",
+   "finish": "stop",
+   "latency_ms": 346,
+   "cost_usd": 0.0,
+   "in": 60,
+   "out": 12
+  },
+  "hard-10": {
+   "ok": false,
+   "got": "I am unable to verify who directed the 1957 Soviet film 'The Cranes Are Flying'.",
+   "text": "I am unable to verify who directed the 1957 Soviet film 'The Cranes Are Flying'.",
+   "finish": "stop",
+   "latency_ms": 918,
+   "cost_usd": 0.0,
+   "in": 65,
+   "out": 21
+  },
+  "hard-11": {
+   "ok": false,
+   "got": "The astrophysicist Subrahmanyan Chandrasekhar was born in Madras (now Chennai), India.",
+   "text": "The astrophysicist Subrahmanyan Chandrasekhar was born in Madras (now Chennai), India.",
+   "finish": "stop",
+   "latency_ms": 912,
+   "cost_usd": 0.0,
+   "in": 70,
+   "out": 26
+  },
+  "hard-12": {
+   "ok": false,
+   "got": "The Nobel Prize in Literature for 1955 was awarded to François Mauriac.",
+   "text": "The Nobel Prize in Literature for 1955 was awarded to François Mauriac.",
+   "finish": "stop",
+   "latency_ms": 473,
+   "cost_usd": 0.0,
+   "in": 62,
+   "out": 17
+  }
+ },
+ "gemini-flash-lite": {
+  "fact-1": {
+   "ok": true,
+   "got": "Canberra",
+   "text": "To find the capital of Australia, we can look at the country's major cities. While Sydney and Melbourne are often thought of due to their size and global recognition, the capital of Australia is Canberra. It was selected as the location for the nation's capital in 1908 as a compromise between rivals Sydney and Melbourne.\n\nANSWER: Canberra",
+   "finish": "stop",
+   "latency_ms": 25419,
+   "cost_usd": 3.19e-05,
+   "in": 31,
+   "out": 72
+  },
+  "fact-2": {
+   "ok": true,
+   "got": "Mars",
+   "text": "To determine which planet is known as the Red Planet, we can look at our solar system. Mars has a reddish appearance due to iron oxide (rust) prevalent on its surface, earning it the nickname \"the Red Planet.\"\n\nANSWER: Mars",
+   "finish": "stop",
+   "latency_ms": 9490,
+   "cost_usd": 2.29e-05,
+   "in": 33,
+   "out": 49
+  },
+  "fact-3": {
+   "ok": true,
+   "got": "7",
+   "text": "To determine the number of continents, it depends on the geographical model being used:\n\n1. **Seven-continent model** (most commonly taught in English-speaking countries): Asia, Africa, North America, South America, Antarctica, Europe, and Australia/Oceania.\n2. **Six-continent model (combined Eurasia)**: Africa, Antarctica, Asia, Europe, North America, South America (combining North and South America into the Americas is also sometimes done, yielding a different six-continent model: Asia, Africa, North America, South America, Antarctica, and Australia).\n3. **Five-continent model** (often used in the Olympic rings symbol): Africa, America (North and South combined), Asia, Australia, and Europe (Antarctica is excluded due to lack of permanent population).\n\nHowever, the standard and most widely recognized answer in global education is **7**.\n\nANSWER: 7",
+   "finish": "stop",
+   "latency_ms": 1411,
+   "cost_usd": 7.74e-05,
+   "in": 30,
+   "out": 186
+  },
+  "fact-4": {
+   "ok": true,
+   "got": "carbon dioxide",
+   "text": "To perform photosynthesis, plants absorb carbon dioxide from the air.\n\nANSWER: carbon dioxide",
+   "finish": "stop",
+   "latency_ms": 10936,
+   "cost_usd": 1.03e-05,
+   "in": 35,
+   "out": 17
+  },
+  "fact-5": {
+   "ok": true,
+   "got": "Leonardo da Vinci",
+   "text": "To answer the question about who painted the Mona Lisa:\n\nThe Mona Lisa was painted by the Italian Renaissance artist Leonardo da Vinci, beginning around 1503.\n\nANSWER: Leonardo da Vinci",
+   "finish": "stop",
+   "latency_ms": 9408,
+   "cost_usd": 1.9e-05,
+   "in": 30,
+   "out": 40
+  },
+  "fact-6": {
+   "ok": true,
+   "got": "Au",
+   "text": "To find the chemical symbol for gold, we can look at the periodic table of elements. Gold is represented by the symbol derived from its Latin name, *aurum*.\n\nANSWER: Au",
+   "finish": "stop",
+   "latency_ms": 1911,
+   "cost_usd": 1.84e-05,
+   "in": 32,
+   "out": 38
+  },
+  "fact-7": {
+   "ok": true,
+   "got": "Pacific Ocean",
+   "text": "To find the largest ocean on Earth, we look at the total surface area of the world's oceans. The Pacific Ocean is by far the largest, covering an area of about 165.25 million square kilometers (63.8 million square miles), which is more than the total land area of the Earth combined.\n\nANSWER: Pacific Ocean",
+   "finish": "stop",
+   "latency_ms": 1464,
+   "cost_usd": 3.24e-05,
+   "in": 32,
+   "out": 73
+  },
+  "fact-8": {
+   "ok": true,
+   "got": "Egypt",
+   "text": "To find the Great Pyramid of Giza, you would travel to Egypt. It is located on the Giza plateau near the outskirts of Cairo.\n\nANSWER: Egypt",
+   "finish": "stop",
+   "latency_ms": 12324,
+   "cost_usd": 1.69e-05,
+   "in": 37,
+   "out": 33
+  },
+  "extract-1": {
+   "ok": true,
+   "got": "positive",
+   "text": "To determine whether the review is positive or negative, let's look at the key points mentioned by the reviewer:\n- Despite a torn corner on the box, the desk itself was fine.\n- Assembly was manageable with clear instructions.\n- The motor is quiet and memory presets work well.\n- It is sturdy and does not wobble at full height.\n- Customer service was responsive and helpful.\n- The reviewer states, \"I would buy it again without hesitation and have already recommended it to two colleagues.\"\n\nThese points overwhelmingly indicate satisfaction with the product and service.\n\nANSWER: positive",
+   "finish": "stop",
+   "latency_ms": 5814,
+   "cost_usd": 6.2e-05,
+   "in": 136,
+   "out": 121
+  },
+  "extract-2": {
+   "ok": true,
+   "got": "INC-48213",
+   "text": "To find the ticket number mentioned in the message, let's review the text:\n\n\"The ticket number from last month's similar problem was INC-48213.\"\n\nThe ticket number is INC-48213.\n\nANSWER: INC-48213",
+   "finish": "stop",
+   "latency_ms": 11408,
+   "cost_usd": 3.98e-05,
+   "in": 154,
+   "out": 61
+  },
+  "extract-3": {
+   "ok": true,
+   "got": "Carla",
+   "text": "To find out who will prepare the hiring plan, we can look at the notes from Tuesday:\n\n\"Carla will prepare the hiring plan by Friday.\"\n\nANSWER: Carla",
+   "finish": "stop",
+   "latency_ms": 959,
+   "cost_usd": 2.55e-05,
+   "in": 115,
+   "out": 35
+  },
+  "extract-4": {
+   "ok": true,
+   "got": "two people",
+   "text": "To determine how many people it took to assemble the desk, we look at the review: \"Assembly took about forty minutes with two people...\"\n\nANSWER: two people",
+   "finish": "stop",
+   "latency_ms": 10438,
+   "cost_usd": 2.77e-05,
+   "in": 145,
+   "out": 33
+  },
+  "extract-5": {
+   "ok": true,
+   "got": "Pune",
+   "text": "To find the office the sender is from, we can look at the introduction of the message where Priya states: \"Hi team, this is Priya from the Pune office.\"\n\nANSWER: Pune",
+   "finish": "stop",
+   "latency_ms": 5017,
+   "cost_usd": 3.03e-05,
+   "in": 151,
+   "out": 38
+  },
+  "extract-6": {
+   "ok": true,
+   "got": "Thursday",
+   "text": "To find out which day the next meeting moves to, we can look at the notes provided:\n\n\"The next meeting moves from Tuesday to Thursday because of the holiday.\"\n\nANSWER: Thursday",
+   "finish": "stop",
+   "latency_ms": 1269,
+   "cost_usd": 2.69e-05,
+   "in": 117,
+   "out": 38
+  },
+  "extract-7": {
+   "ok": true,
+   "got": "4 pm",
+   "text": "To find out by what time they need to print the client documents, we look at the message provided: \"We have client documents to print before 4 pm, so please treat this as urgent.\"\n\nANSWER: 4 pm",
+   "finish": "stop",
+   "latency_ms": 894,
+   "cost_usd": 3.4e-05,
+   "in": 156,
+   "out": 46
+  },
+  "extract-8": {
+   "ok": true,
+   "got": "David",
+   "text": "To find out who was on leave, we can look at the \"Notes from Tuesday\":\n\n\"David was on leave.\"\n\nANSWER: David",
+   "finish": "stop",
+   "latency_ms": 12069,
+   "cost_usd": 2.29e-05,
+   "in": 113,
+   "out": 29
+  },
+  "edit-1": {
+   "ok": true,
+   "got": "GATEWAY",
+   "text": "GATEWAY\n\nANSWER: GATEWAY",
+   "finish": "stop",
+   "latency_ms": 966,
+   "cost_usd": 6.2e-06,
+   "in": 34,
+   "out": 7
+  },
+  "edit-2": {
+   "ok": true,
+   "got": "mice",
+   "text": "To answer your question, the plural of the animal 'mouse' is 'mice'.\n\nANSWER: mice",
+   "finish": "stop",
+   "latency_ms": 15495,
+   "cost_usd": 1.2e-05,
+   "in": 36,
+   "out": 21
+  },
+  "edit-3": {
+   "ok": true,
+   "got": "went",
+   "text": "To find the past tense of the verb \"go\", we look at its conjugation. \"Go\" is an irregular verb, which means its past tense does not simply take the standard \"-ed\" ending. \n\nThe past tense of \"go\" is \"went\". (The past participle is \"gone\").\n\nANSWER: went",
+   "finish": "stop",
+   "latency_ms": 9317,
+   "cost_usd": 2.97e-05,
+   "in": 33,
+   "out": 66
+  },
+  "edit-4": {
+   "ok": true,
+   "got": "Merci",
+   "text": "ANSWER: Merci",
+   "finish": "stop",
+   "latency_ms": 11538,
+   "cost_usd": 5e-06,
+   "in": 38,
+   "out": 3
+  },
+  "edit-5": {
+   "ok": true,
+   "got": "receive",
+   "text": "To correct the spelling of the word 'recieve', we apply the standard English spelling rule: \"I before E, except after C.\" Since the 'c' precedes the 'ie/ei' combination, the correct spelling is 'receive'.\n\nANSWER: receive",
+   "finish": "stop",
+   "latency_ms": 1282,
+   "cost_usd": 2.42e-05,
+   "in": 34,
+   "out": 52
+  },
+  "edit-6": {
+   "ok": true,
+   "got": "modern",
+   "text": "To find an antonym for \"ancient\" (which means very old), we can look for words that mean very young or of recent origin, such as \"modern,\" \"new,\" or \"recent.\" \n\nANSWER: modern",
+   "finish": "stop",
+   "latency_ms": 9954,
+   "cost_usd": 2.19e-05,
+   "in": 35,
+   "out": 46
+  },
+  "edit-7": {
+   "ok": true,
+   "got": "apple, mango, pear",
+   "text": "To put the words \"pear\", \"apple\", and \"mango\" in alphabetical order, we look at their first letters:\n- 'a' for apple\n- 'm' for mango\n- 'p' for pear\n\nArranging them alphabetically gives: apple, mango, pear.\n\nANSWER: apple, mango, pear",
+   "finish": "stop",
+   "latency_ms": 4912,
+   "cost_usd": 3.09e-05,
+   "in": 41,
+   "out": 67
+  },
+  "edit-8": {
+   "ok": true,
+   "got": "r",
+   "text": "To find the first letter of the word 'redis', we look at the very beginning of the word.\n\nThe word is: r - e - d - i - s\nThe first letter is 'r'.\n\nANSWER: r",
+   "finish": "stop",
+   "latency_ms": 934,
+   "cost_usd": 2.23e-05,
+   "in": 35,
+   "out": 47
+  },
+  "arith-1": {
+   "ok": true,
+   "got": "72",
+   "text": "To find the average speed of the train, we use the formula:\n\n$$\\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}}$$\n\nGiven:\n- Total Distance = $180 \\text{ km}$\n- Total Time = $2.5 \\text{ hours}$\n\n$$\\text{Average Speed} = \\frac{180}{2.5} = 72 \\text{ km/h}$$\n\nANSWER: 72",
+   "finish": "stop",
+   "latency_ms": 7789,
+   "cost_usd": 4.57e-05,
+   "in": 49,
+   "out": 102
+  },
+  "arith-2": {
+   "ok": true,
+   "got": "1000",
+   "text": "To find the original price of the shirt, we can set up an equation based on the discount.\n\nLet $P$ be the original price. \nA 20% discount means the shirt is sold for $100\\% - 20\\% = 80\\%$ of its original price.\n\nSo, we have:\n$$80\\% \\text{ of } P = 800$$\n$$\\frac{80}{100} \\times P = 800$$\n$$0.8 \\times P = 800$$\n\nNow, solve for $P$:\n$$P = \\frac{800}{0.8}$$\n$$P = 1000$$\n\nANSWER: 1000",
+   "finish": "stop",
+   "latency_ms": 1715,
+   "cost_usd": 6.96e-05,
+   "in": 48,
+   "out": 162
+  },
+  "arith-3": {
+   "ok": true,
+   "got": "2",
+   "text": "To find the time it takes to fill the tank with both pipes open, we can determine the rate at which each pipe fills the tank.\n\n- Pipe A fills the tank in 6 hours, so its rate is $\\frac{1}{6}$ of the tank per hour.\n- Pipe B fills the tank in 3 hours, so its rate is $\\frac{1}{3}$ of the tank per hour.\n\nWhen both pipes are open, their combined rate is:\n$$\\frac{1}{6} + \\frac{1}{3} = \\frac{1}{6} + \\frac{2}{6} = \\frac{3}{6} = \\frac{1}{2}$$ of the tank per hour.\n\nSince they fill $\\frac{1}{2}$ of the tank in one hour, it will take them 2 hours to fill the entire tank.\n\nANSWER: 2",
+   "finish": "stop",
+   "latency_ms": 1403,
+   "cost_usd": 8.01e-05,
+   "in": 49,
+   "out": 188
+  },
+  "arith-4": {
+   "ok": true,
+   "got": "17",
+   "text": "To find out how much change you get, we first need to calculate the total cost of the items.\n\n1. **Cost of the notebooks:** \n   3 notebooks at 45 rupees each = $3 \\times 45 = 135$ rupees.\n\n2. **Cost of the pens:** \n   4 pens at 12 rupees each = $4 \\times 12 = 48$ rupees.\n\n3. **Total cost:** \n   $135 + 48 = 183$ rupees.\n\n4. **Change received:** \n   You pay with 200 rupees, so the change is $200 - 183 = 17$ rupees.\n\nANSWER: 17",
+   "finish": "stop",
+   "latency_ms": 9536,
+   "cost_usd": 7.15e-05,
+   "in": 63,
+   "out": 163
+  },
+  "arith-5": {
+   "ok": true,
+   "got": "21",
+   "text": "To find the fifth number, we can use the formula for the average:\n\n$$\\text{Average} = \\frac{\\text{Sum of all numbers}}{\\text{Total count of numbers}}$$\n\nGiven that the average of five numbers is 18, we can find the total sum of the five numbers by multiplying the average by 5:\n\n$$\\text{Total sum} = 18 \\times 5 = 90$$\n\nNext, we find the sum of the four known numbers (12, 20, 15, and 22):\n\n$$12 + 20 + 15 + 22 = 69$$\n\nNow, subtract the sum of the four known numbers from the total sum to find the fifth number:\n\n$$\\text{Fifth number} = 90 - 69 = 21$$\n\nANSWER: 21",
+   "finish": "stop",
+   "latency_ms": 1528,
+   "cost_usd": 8.07e-05,
+   "in": 59,
+   "out": 187
+  },
+  "arith-6": {
+   "ok": true,
+   "got": "2700000",
+   "text": "To find the total number of requests the service handles in 3 hours, we need to calculate the number of seconds in 3 hours and multiply that by the number of requests per second.\n\n1. **Calculate the number of seconds in 1 minute:** \n   $60 \\text{ seconds}$\n\n2. **Calculate the number of seconds in 1 hour:** \n   $60 \\text{ minutes} \\times 60 \\text{ seconds/minute} = 3,600 \\text{ seconds}$\n\n3. **Calculate the number of seconds in 3 hours:** \n   $3 \\text{ hours} \\times 3,600 \\text{ seconds/hour} = 10,800 \\text{ seconds}$\n\n4. **Calculate the total number of requests in 3 hours:** \n   $10,800 \\text{ seconds} \\times 250 \\text{ requests/second} = 2,700,000 \\text{ requests}$\n\nANSWER: 2700000",
+   "finish": "stop",
+   "latency_ms": 13542,
+   "cost_usd": 9.82e-05,
+   "in": 46,
+   "out": 234
+  },
+  "arith-7": {
+   "ok": true,
+   "got": "99%",
+   "text": "To find the new price as a percentage of the original price, let's assume the original price is $P$.\n\n1. The price rises by 10%:\n   $$\\text{New price} = P + 0.10P = 1.10P$$\n\n2. The price then falls by 10% of this new price:\n   $$\\text{Final price} = 1.10P - 0.10 \\times (1.10P)$$\n   $$\\text{Final price} = 1.10P - 0.11P = 0.99P$$\n\nTo express $0.99P$ as a percentage of the original price $P$, we multiply by 100%:\n$$0.99 \\times 100\\% = 99\\%$$\n\nANSWER: 99%",
+   "finish": "stop",
+   "latency_ms": 834,
+   "cost_usd": 8.12e-05,
+   "in": 48,
+   "out": 191
+  },
+  "arith-8": {
+   "ok": true,
+   "got": "24",
+   "text": "To find Ravi's current age, we can set up a system of linear equations based on the information given.\n\nLet $R$ be Ravi's current age and $M$ be Meera's current age.\n\n1. \"Ravi is twice as old as Meera\":\n   $R = 2M$\n\n2. \"In 6 years their ages will add up to 48\":\n   $(R + 6) + (M + 6) = 48$\n\nNow, substitute $R = 2M$ into the second equation:\n$(2M + 6) + (M + 6) = 48$\n\nCombine like terms:\n$3M + 12 = 48$\n\nSubtract 12 from both sides:\n$3M = 36$\n\nDivide by 3:\n$M = 12$\n\nSo, Meera is currently 12 years old. \n\nTo find Ravi's age, use the first equation ($R = 2M$):\n$R = 2 \\times 12 = 24$\n\nANSWER: 24",
+   "finish": "stop",
+   "latency_ms": 11991,
+   "cost_usd": 0.000105,
+   "in": 54,
+   "out": 249
+  },
+  "code-1": {
+   "ok": true,
+   "got": "4",
+   "text": "To determine what the Python code prints, let's trace it step by step:\n\n1. `x = [1, 2, 3]`: A list is created in memory containing the elements `1`, `2`, and `3`, and the variable `x` references it.\n2. `y = x`: The variable `y` is assigned to reference the exact same list in memory that `x` references. There is still only one list.\n3. `y.append(4)`: The `.append(4)` method modifies the list in place by adding `4` to the end. Since both `x` and `y` point to the same list, `x` now references `[1, 2, 3, 4]`.\n4. `print(len(x))`: The `len()` function calculates the length of the list `x`, which now has 4 elements.\n\nTherefore, the code prints `4`.\n\nANSWER: 4",
+   "finish": "stop",
+   "latency_ms": 9620,
+   "cost_usd": 8.97e-05,
+   "in": 61,
+   "out": 209
+  },
+  "code-2": {
+   "ok": true,
+   "got": "[1, 2, 3]",
+   "text": "To determine what the Python code prints, let's trace the execution step by step:\n\n1. **Function Definition:** \n   `def f(a, b=[]):` defines a function `f` with a default argument `b` which is a mutable list (`[]`). Default arguments in Python are evaluated *once* when the function is defined, not every time the function is called. This means the same list object is reused across calls if `b` is not explicitly provided.\n\n2. **First Call (`f(1)`):**\n   - `a` is `1`.\n   - `b` uses the default list `[]`.\n   - `b.append(1)` modifies the list to `[1]`.\n   - Returns `[1]`.\n\n3. **Second Call (`f(2)`):**\n   - `a` is `2`.\n   - `b` uses the *same* list object from the previous call, which is now `[1]`.\n   - `b.append(2)` modifies the list to `[1, 2]`.\n   - Returns `[1, 2]`.\n\n4. **Third Call (`print(f(3))`):**\n   - `a` is `3`.\n   - `b` uses the *same* list object again, which is now `[1, 2]`.\n   - `b.append(3)` modifies the list to `[1, 2, 3]`.\n   - Returns `[1, 2, 3]`, which is then printed by `print()`.\n\nANSWER: [1, 2, 3]",
+   "finish": "stop",
+   "latency_ms": 7090,
+   "cost_usd": 0.0001509,
+   "in": 69,
+   "out": 360
+  },
+  "code-3": {
+   "ok": true,
+   "got": "O(n^2)",
+   "text": "To determine the worst-case time complexity of quicksort:\n\nQuicksort is a divide-and-conquer algorithm that works by selecting a 'pivot' element from the array and partitioning the other elements into two sub-arrays according to whether they are less than or greater than the pivot. \n\nThe worst-case scenario occurs when the chosen pivot consistently results in highly unbalanced partitions—for example, when the smallest or largest element is always chosen as the pivot (such as when the input array is already sorted or reverse-sorted and the first or last element is chosen as the pivot). In this case, one partition has $n-1$ elements and the other has $0$ elements.\n\nThis leads to the following recurrence relation for the worst-case time complexity:\n$$T(n) = T(n-1) + O(n)$$\n\nSolving this recurrence gives:\n$$T(n) = O(n) + O(n-1) + O(n-2) + \\dots + O(1) = O(n^2)$$\n\nANSWER: O(n^2)",
+   "finish": "stop",
+   "latency_ms": 6491,
+   "cost_usd": 9.66e-05,
+   "in": 42,
+   "out": 231
+  },
+  "code-4": {
+   "ok": true,
+   "got": "false true",
+   "text": "To determine what the Java code prints, we need to understand how Java handles `Integer` object comparisons using the `==` operator.\n\n1. **`==` operator with objects:** In Java, the `==` operator compares object references (memory addresses), not their actual values, unless unboxing occurs (which does not happen when comparing two wrapper objects directly like `a == b`).\n2. **Integer Caching:** Java caches `Integer` objects for values between `-128` and `127` (inclusive) by default, using the `IntegerCache` class. \n   - When you assign `c = 100` and `d = 100`, both variables reference the *same* cached `Integer` object in memory. Therefore, `c == d` evaluates to `true`.\n   - When you assign `a = 1000` and `b = 1000`, the values are outside the cached range (`[-128, 127]`). Therefore, Java creates two *distinct* `Integer` objects in memory. Consequently, `a == b` evaluates to `false`.\n\nThus, the code prints `false true`.\n\nANSWER: false true",
+   "finish": "stop",
+   "latency_ms": 1434,
+   "cost_usd": 0.0001117,
+   "in": 85,
+   "out": 258
+  },
+  "code-5": {
+   "ok": true,
+   "got": "[2, 2, 2]",
+   "text": "To determine what the Python code prints, let's break it down step-by-step:\n\n1. `funcs = [lambda: i for i in range(3)]`\n   - This list comprehension creates a list of three lambda functions.\n   - Each lambda function returns the variable `i`.\n   - **Crucial Python Concept (Late Binding):** In Python, variables referenced inside lambda expressions (or closures) are looked up *at the time the function is called*, not when the function is defined. \n   - After the list comprehension finishes executing, the loop variable `i` holds its final value, which is `2`.\n\n2. `print([f() for f in funcs])`\n   - This iterates through the list of functions (`funcs`) and calls each one (`f()`).\n   - When the first function is called, it looks up `i`. Since `i` is now `2`, it evaluates to `2`.\n   - The same happens for the second and third functions.\n\nTherefore, calling all three functions will yield `[2, 2, 2]`.\n\nANSWER: [2, 2, 2]",
+   "finish": "stop",
+   "latency_ms": 7509,
+   "cost_usd": 0.0001044,
+   "in": 56,
+   "out": 247
+  },
+  "code-6": {
+   "ok": true,
+   "got": "1,10,9",
+   "text": "To determine what the JavaScript code prints, let's break it down step-by-step:\n\n1. `[10, 9, 1]` creates an array of three numbers.\n2. `.sort()` sorts the elements of the array. **Crucially, by default, JavaScript's `sort()` method converts the elements into strings and sorts them lexicographically (alphabetically)**, rather than numerically.\n   - Converting the numbers to strings: `\"10\"`, `\"9\"`, `\"1\"`.\n   - Sorting these strings alphabetically: `\"1\"`, `\"10\"`, `\"9\"`. (Because `\"1\"` comes before `\"9\"`, and `\"10\"` starts with `\"1\"` which comes before `\"9\"`).\n3. `.join(',')` joins the sorted array elements into a string, separated by commas.\n   - The array `['1', '10', '9']` becomes `\"1,10,9\"`.\n4. `console.log(...)` prints this resulting string to the console.\n\nANSWER: 1,10,9",
+   "finish": "stop",
+   "latency_ms": 31320,
+   "cost_usd": 9.77e-05,
+   "in": 49,
+   "out": 232
+  },
+  "code-7": {
+   "ok": true,
+   "got": "24",
+   "text": "To find out what the Python code prints, let's break down the generator expression:\n\n`sum(i * j for i in range(1, 5) for j in range(i, 5) if (i + j) % 2)`\n\n1. `i` ranges from $1$ to $4$ (since `range(1, 5)` includes $1, 2, 3, 4$).\n2. `j` ranges from `i` to $4$ (since `range(i, 5)`).\n3. The condition is `(i + j) % 2`, which means the sum of `i` and `j` must be odd.\n4. We add `i * j` for all pairs `(i, j)` that satisfy these conditions.\n\nLet's list all valid pairs `(i, j)` and compute `i * j` for each:\n\n* For **`i = 1`** (`range(1, 5)` -> `j` can be $1, 2, 3, 4$):\n  * `j = 1`: $1 + 1 = 2$ (even, skip)\n  * `j = 2`: $1 + 2 = 3$ (odd, **keep**). Product = $1 \\times 2 = 2$\n  * `j = 3`: $1 + 3 = 4$ (even, skip)\n  * `j = 4`: $1 + 4 = 5$ (odd, **keep**). Product = $1 \\times 4 = 4$\n\n* For **`i = 2`** (`range(2, 5)` -> `j` can be $2, 3, 4$):\n  * `j = 2`: $2 + 2 = 4$ (even, skip)\n  * `j = 3`: $2 + 3 = 5$ (odd, **keep**). Product = $2 \\times 3 = 6$\n  * `j = 4`: $2 + 4 = 6$ (even, skip)\n\n* For **`i = 3`** (`range(3, 5)` -> `j` can be $3, 4$):\n  * `j = 3`: $3 + 3 = 6$ (even, skip)\n  * `j = 4`: $3 + 4 = 7$ (odd, **keep**). Product = $3 \\times 4 = 12$\n\n* For **`i = 4`** (`range(4, 5)` -> `j` can be $4$):\n  * `j = 4`: $4 + 4 = 8$ (even, skip)\n\nNow, we sum all the kept products:\n$2 + 4 + 6 + 12 = 24$\n\nANSWER: 24",
+   "finish": "stop",
+   "latency_ms": 10492,
+   "cost_usd": 0.0002685,
+   "in": 69,
+   "out": 654
+  },
+  "code-8": {
+   "ok": true,
+   "got": "67",
+   "text": "To determine what the Python code prints, let's trace the execution step-by-step:\n\nInitialize `s = 0`.\nThe loop iterates through `i` from 1 to 19 (`range(1, 20)`).\n\n- **i = 1**: `1 % 4 != 0`, `1 <= 13`. `s += 1` -> `s = 1`\n- **i = 2**: `2 % 4 != 0`, `2 <= 13`. `s += 2` -> `s = 3`\n- **i = 3**: `3 % 4 != 0`, `3 <= 13`. `s += 3` -> `s = 6`\n- **i = 4**: `4 % 4 == 0` -> `continue` (skipped)\n- **i = 5**: `5 % 4 != 0`, `5 <= 13`. `s += 5` -> `s = 11`\n- **i = 6**: `6 % 4 != 0`, `6 <= 13`. `s += 6` -> `s = 17`\n- **i = 7**: `7 % 4 != 0`, `7 <= 13`. `s += 7` -> `s = 24`\n- **i = 8**: `8 % 4 == 0` -> `continue` (skipped)\n- **i = 9**: `9 % 4 != 0`, `9 <= 13`. `s += 9` -> `s = 33`\n- **i = 10**: `10 % 4 != 0`, `10 <= 13`. `s += 10` -> `s = 43`\n- **i = 11**: `11 % 4 != 0`, `11 <= 13`. `s += 11` -> `s = 54`\n- **i = 12**: `12 % 4 == 0` -> `continue` (skipped)\n- **i = 13**: `13 % 4 != 0`, `13 <= 13`. `s += 13` -> `s = 67`\n- **i = 14**: `14 > 13` -> `break` (loop terminates)\n\nThe loop ends, and `s` is printed. The final value of `s` is 67.\n\nANSWER: 67",
+   "finish": "stop",
+   "latency_ms": 12518,
+   "cost_usd": 0.0002368,
+   "in": 84,
+   "out": 571
+  },
+  "logic-1": {
+   "ok": true,
+   "got": "yes",
+   "text": "To determine if all bloops are lazzies, let's break down the given statements:\n\n1. \"All bloops are razzies\" means that the set of bloops is entirely contained within the set of razzies.\n2. \"All razzies are lazzies\" means that the set of razzies is entirely contained within the set of lazzies.\n\nBy transitive property, since all bloops are razzies, and all razzies are lazzies, it must follow that all bloops are lazzies.\n\nANSWER: yes",
+   "finish": "stop",
+   "latency_ms": 1482,
+   "cost_usd": 5.41e-05,
+   "in": 53,
+   "out": 122
+  },
+  "logic-2": {
+   "ok": true,
+   "got": "Sam",
+   "text": "To find the second tallest person, let's order them from tallest to shortest based on the given information:\n\n1. Tom is taller than Sam ($Tom > Sam$).\n2. Sam is taller than Raj ($Sam > Raj$).\n3. Raj is taller than Lee ($Raj > Lee$).\n\nCombining these inequalities, the complete order from tallest to shortest is:\nTom > Sam > Raj > Lee\n\nThe second tallest person in this order is Sam.\n\nANSWER: Sam",
+   "finish": "stop",
+   "latency_ms": 1573,
+   "cost_usd": 4.39e-05,
+   "in": 47,
+   "out": 98
+  },
+  "logic-3": {
+   "ok": true,
+   "got": "Mixed",
+   "text": "To find out what is in the box labelled Oranges, let's analyze the given information:\n\n1. There are three boxes with the following **wrong** labels:\n   - Box L1: labelled \"Apples\" (contains either Oranges or Mixed)\n   - Box L2: labelled \"Oranges\" (contains either Apples or Mixed)\n   - Box L3: labelled \"Mixed\" (contains either Apples or Oranges)\n\n2. You draw one fruit from the box labelled **Mixed** (L3) and it is an **apple**. \n   - Since every label is wrong, the box labelled \"Mixed\" cannot actually contain mixed fruit. Therefore, it must contain either only Apples or only Oranges.\n   - Since you pulled an apple from it, the box labelled **Mixed actually contains only Apples**.\n\n3. Now we have two boxes left:\n   - Box labelled \"Apples\"\n   - Box labelled \"Oranges\"\n\n4. We know:\n   - The box labelled \"Mixed\" contains Apples.\n   - The box labelled \"Apples\" cannot contain apples (since the label is wrong). Therefore, it must contain either Oranges or Mixed. But since Apples are in the \"Mixed\" box, the \"Apples\" box must contain **Oranges**.\n   - By elimination, the remaining box labelled **Oranges** cannot contain oranges. Since Apples are in the \"Mixed\" box and Oranges are in the \"Apples\" box, the box labelled **Oranges** must contain **Mixed**.\n\nTherefore, the box labelled Oranges contains Mixed fruit.\n\nANSWER: Mixed",
+   "finish": "stop",
+   "latency_ms": 10182,
+   "cost_usd": 0.0001428,
+   "in": 64,
+   "out": 341
+  },
+  "logic-4": {
+   "ok": true,
+   "got": "knight",
+   "text": "To determine what B is, let's analyze the statement made by A: \"We are both knaves.\"\n\nThere are two possible identities for A:\n\n1. **Suppose A is a knight.** \n   Knights always tell the truth. If A were a knight, his statement (\"We are both knaves\") would have to be true. However, for that statement to be true, A would have to be a knave, which contradicts our assumption that A is a knight. Therefore, A cannot be a knight.\n\n2. **Suppose A is a knave.** \n   Knaves always lie. Since A is a knave, his statement (\"We are both knaves\") must be false. \n   - A false statement \"We are both knaves\" means that it is *not* the case that both are knaves. \n   - Since we already know A is a knave, the other person, B, cannot be a knave. \n   - Therefore, B must be a knight.\n\nThus, B is a knight.\n\nANSWER: knight",
+   "finish": "stop",
+   "latency_ms": 9427,
+   "cost_usd": 9.61e-05,
+   "in": 53,
+   "out": 227
+  },
+  "logic-5": {
+   "ok": true,
+   "got": "1",
+   "text": "To find out how many sisters Sally has, let's look at the family from the perspective of the siblings:\n\n1. There are 3 brothers.\n2. The problem states that \"each brother has 2 sisters.\" This means the total number of girls in the family is 2.\n3. Since Sally is one of those girls (she is a female sibling to her brothers), the other girl must be her only sister.\n\nTherefore, Sally has 1 sister.\n\nANSWER: 1",
+   "finish": "stop",
+   "latency_ms": 1238,
+   "cost_usd": 4.6e-05,
+   "in": 44,
+   "out": 104
+  },
+  "logic-6": {
+   "ok": true,
+   "got": "Chen",
+   "text": "To find out who comes third, let's break down the clues given in the problem:\n\n1. **Dev finishes last:** \n   Positions: `_ _ _ _ Dev` (5th place is Dev)\n\n2. **Esha beats Asha:** \n   `Esha > Asha`\n\n3. **Asha beats Bala:** \n   `Asha > Bala`\n\n4. **Chen finishes right after Asha:** \n   `Asha, Chen` are consecutive (`Asha > Chen`)\n\nCombining clues 2, 3, and 4, we get the relative order of the four people (excluding Dev):\n`Esha > Asha > Chen > Bala`\n\nSince Dev is 5th, we can map out all five positions from 1st to 5th:\n1st: Esha\n2nd: Asha\n3rd: Chen\n4th: Bala\n5th: Dev\n\nThus, Chen finishes in third place.\n\nANSWER: Chen",
+   "finish": "stop",
+   "latency_ms": 7800,
+   "cost_usd": 8.89e-05,
+   "in": 53,
+   "out": 209
+  },
+  "logic-7": {
+   "ok": true,
+   "got": "3",
+   "text": "To find the heavier ball among 12 identical-looking balls using a balance scale, the minimum number of weighings required is 3. \n\nHere is how it can always be done in 3 weighings:\n\n1. **First Weighing:** Divide the 12 balls into three groups of 4 (let's call them A, B, and C). Weigh group A against group B.\n   - **Case 1:** If they balance, the heavy ball is in group C.\n   - **Case 2:** If group A is heavier, the heavy ball is in group A.\n   - **Case 3:** If group B is heavier, the heavy ball is in group B.\n   *(Now you have narrowed the suspect balls down to a group of 4).*\n\n2. **Second Weighing:** Take the 4 suspect balls and label them 1, 2, 3, and 4. Weigh balls 1 and 2 against balls 3 and 4.\n   - **Case 1:** If they balance, the heavy ball must be one of the remaining 4 balls that were set aside (though here you only have 4 suspects, wait—let's refine the subset: from the 4 suspects, weigh 2 against 2. If they balance, you have 0 suspects left? No, let's use the standard ternary tree method).\n\n   *Standard 12-ball method:*\n   - **Weighing 1:** Weigh 4 balls (A1, A2, A3, A4) against 4 balls (B1, B2, B3, B4). \n     - *If equal:* The heavy ball is in the remaining 4 (C1, C2, C3, C4).\n     - *If unequal:* The heavy ball is in the heavier group of 4.\n   - **Weighing 2:** Take 3 balls from the identified group of 4 (say, 1, 2, 3) and weigh 1 against 2.\n     - *If equal:* Ball 3 is the heavy one (or if it was the \"equal\" branch, use the remaining C balls).\n     - *If unequal:* The heavier side reveals the ball.\n   - **Weighing 3:** Resolves any remaining ambiguity among 2 balls.\n\nThrough information theory, $\\log_3(12) \\approx 2.26$, meaning 2 weighings can at most distinguish $3^2 = 9$ possibilities. Since we have 12 balls (24 possible states: 12 heavy or 12 light, though here we know it's *heavier*, which is 12 states), $\\log_3(12)$ rounded up is 3.\n\nANSWER: 3",
+   "finish": "stop",
+   "latency_ms": 9811,
+   "cost_usd": 0.0002476,
+   "in": 56,
+   "out": 605
+  },
+  "logic-8": {
+   "ok": true,
+   "got": "A and 7",
+   "text": "To test the rule \"if a card has a vowel on one side, it has an even number on the other\" (a classic Wason selection task), we need to look for a card that could violate the rule (i.e., a vowel with an odd number on the other side, or an even number with a consonant on the other side—though consonants are not constrained by the rule).\n\n1. **A (Vowel):** Must be turned over. If the other side is an odd number, the rule is broken.\n2. **K (Consonant):** The rule says nothing about consonants. Turning it over is unnecessary regardless of what is on the other side.\n3. **4 (Even number):** The rule says vowels must have even numbers, but it does *not* say even numbers must only have vowels. Even numbers can have consonants. Turning it over is unnecessary.\n4. **7 (Odd number):** Must be turned over. If the other side is a vowel, the rule is broken (a vowel with an odd number).\n\nTherefore, you must turn over the card showing A and the card showing 7.\n\nANSWER: A and 7",
+   "finish": "stop",
+   "latency_ms": 12889,
+   "cost_usd": 0.0001072,
+   "in": 88,
+   "out": 246
+  },
+  "maths-1": {
+   "ok": true,
+   "got": "807",
+   "text": "To find the remainder when $7^{2025}$ is divided by 1000, we need to find $7^{2025} \\pmod{1000}$. This means we are looking for the last three digits of $7^{2025}$.\n\nWe can use Euler's totient theorem or examine the pattern of the last three digits of powers of 7.\n\nFirst, let's find the totient of 1000:\n$\\phi(1000) = \\phi(10^3) = 10^3 \\left(1 - \\frac{1}{5}\\right) = 1000 \\cdot \\frac{4}{5} = 400$.\n\nSince $\\gcd(7, 1000) = 1$, by Euler's totient theorem:\n$7^{400} \\equiv 1 \\pmod{1000}$.\n\nNow, we can simplify the exponent 2025 modulo 400:\n$2025 = 5 \\times 400 + 25$.\n\nTherefore,\n$7^{2025} = 7^{5 \\times 400 + 25} = (7^{400})^5 \\cdot 7^{25} \\equiv 1^5 \\cdot 7^{25} \\equiv 7^{25} \\pmod{1000}$.\n\nNow we need to calculate $7^{25} \\pmod{1000}$. Let's compute powers of 7 modulo 1000:\n- $7^1 = 7$\n- $7^2 = 49$\n- $7^3 = 343$\n- $7^4 = 343 \\times 7 = 2401 \\equiv 401 \\pmod{1000}$\n- $7^5 \\equiv 401 \\times 7 = 2807 \\equiv 807 \\pmod{1000}$\n\nInstead of going all the way to $7^{25}$ by direct multiplication, we can use the binomial theorem or successive squaring. Let's use $7^4 = 401 = 400 + 1$.\n$7^4 \\equiv 401 \\pmod{1000}$.\nWe want $7^{25} = 7 \\cdot (7^4)^6 = 7 \\cdot (401)^6 \\pmod{1000}$.\n\nLet's expand $(401)^6 = (1 + 400)^6$ using the binomial theorem modulo 1000:\n$(1 + 400)^6 = 1 + \\binom{6}{1}(400) + \\binom{6}{2}(400)^2 + \\binom{6}{3}(400)^3 + \\dots$\n\nNotice that:\n- $(400)^2 = 160000 \\equiv 0 \\pmod{1000}$.\n- All higher powers of 400 will also be divisible by $1000$ because $400^2 = 160000$, which contains $10^4 = 10000$, a multiple of 1000. In fact, $400^2$ ends in four zeros, so modulo 1000 it is 0.\n\nThus, all terms from the second onwards vanish modulo 1000:\n$(401)^6 \\equiv 1 + 6 \\times 400 \\pmod{1000}$\n$(401)^6 \\equiv 1 + 2400 \\pmod{1000}$\n$(401)^6 \\equiv 1 + 400 = 401 \\pmod{1000}$.\n\nNow we multiply by 7:\n$7^{25} = 7 \\cdot (401)^6 \\equiv 7 \\cdot 401 \\pmod{1000}$\n$7 \\cdot 401 = 2807 \\equiv 807 \\pmod{1000}$.\n\nThus, the remainder is 807.\n\nANSWER: 807",
+   "finish": "stop",
+   "latency_ms": 5444,
+   "cost_usd": 0.0003909,
+   "in": 45,
+   "out": 966
+  },
+  "maths-2": {
+   "ok": true,
+   "got": "144",
+   "text": "To find the number of 10-bit binary strings that contain no two consecutive 1s, we can relate this problem to the Fibonacci numbers.\n\nLet $a_n$ be the number of $n$-bit binary strings containing no two consecutive 1s.\n\nFor a valid $n$-bit string:\n1. If it ends in `0`, the first $n-1$ bits can be any valid $(n-1)$-bit string without consecutive 1s. There are $a_{n-1}$ such strings.\n2. If it ends in `1`, the second-to-last bit must be `0` to avoid consecutive 1s. Thus, the first $n-2$ bits can be any valid $(n-2)$-bit string without consecutive 1s. There are $a_{n-2}$ such strings.\n\nTherefore, the recurrence relation is:\n$$a_n = a_{n-1} + a_{n-2}$$\n\nLet's calculate the values for small $n$:\n- For $n = 1$: The strings are `0`, `1`. So $a_1 = 2$.\n- For $n = 2$: The strings are `00`, `01`, `10`. (`11` is excluded). So $a_2 = 3$.\n- $n = 3$: $a_3 = a_2 + a_1 = 3 + 2 = 5$ (`000`, `001`, `010`, `100`, `101`)\n- $n = 4$: $a_4 = a_3 + a_2 = 5 + 3 = 8$\n- $n = 5$: $a_5 = a_4 + a_3 = 8 + 5 = 13$\n- $n = 6$: $a_6 = a_5 + a_4 = 13 + 8 = 21$\n- $n = 7$: $a_7 = a_6 + a_5 = 21 + 13 = 34$\n- $n = 8$: $a_8 = a_7 + a_6 = 34 + 21 = 55$\n- $n = 9$: $a_9 = a_8 + a_7 = 55 + 34 = 89$\n- $n = 10$: $a_{10} = a_9 + a_8 = 89 + 55 = 144$\n\nThus, the number of 10-bit binary strings with no two consecutive 1s is 144.\n\nANSWER: 144",
+   "finish": "stop",
+   "latency_ms": 8864,
+   "cost_usd": 0.0002457,
+   "in": 41,
+   "out": 604
+  },
+  "maths-3": {
+   "ok": true,
+   "got": "265",
+   "text": "To find the number of ways to put 6 letters into 6 addressed envelopes such that none of the letters are in the correct envelope, we need to calculate the number of derangements of a set of 6 items.\n\nThe formula for the number of derangements $D_n$ of $n$ items is given by:\n$$D_n = n! \\sum_{k=0}^{n} \\frac{(-1)^k}{k!}$$\n\nFor $n = 6$:\n$$D_6 = 6! \\left( \\frac{1}{0!} - \\frac{1}{1!} + \\frac{1}{2!} - \\frac{1}{3!} + \\frac{1}{4!} - \\frac{1}{5!} + \\frac{1}{6!} \\right)$$\n\nKnowing that $6! = 720$, we can distribute it through the parentheses:\n$$D_6 = 720 \\left( 1 - 1 + \\frac{1}{2} - \\frac{1}{6} + \\frac{1}{24} - \\frac{1}{120} + \\frac{1}{720} \\right)$$\n$$D_6 = 720(1) - 720(1) + 720\\left(\\frac{1}{2}\\right) - 720\\left(\\frac{1}{6}\\right) + 720\\left(\\frac{1}{24}\\right) - 720\\left(\\frac{1}{120}\\right) + 720\\left(\\frac{1}{720}\\right)$$\n$$D_6 = 360 - 120 + 30 - 6 + 1$$\n$$D_6 = 240 + 30 - 6 + 1$$\n$$D_6 = 270 - 6 + 1$$\n$$D_6 = 265$$\n\nANSWER: 265",
+   "finish": "stop",
+   "latency_ms": 1500,
+   "cost_usd": 0.0001835,
+   "in": 47,
+   "out": 447
+  },
+  "maths-4": {
+   "ok": true,
+   "got": "540",
+   "text": "To find the number of onto (surjective) functions from a set $A$ with $m = 6$ elements to a set $B$ with $n = 3$ elements, we can use the formula for the number of onto functions:\n\n$$\\sum_{k=0}^{n} (-1)^{n-k} \\binom{n}{k} k^m$$\n\nHere, $m = 6$ and $n = 3$. Plugging these values into the formula:\n\n$$\\text{Number of onto functions} = \\sum_{k=0}^{3} (-1)^{3-k} \\binom{3}{k} k^6$$\n\nLet's calculate each term of the sum for $k = 0, 1, 2, 3$:\n\n1. For $k = 0$:\n   $$(-1)^{3-0} \\binom{3}{0} 0^6 = (-1)^3 (1) (0) = 0$$\n\n2. For $k = 1$:\n   $$(-1)^{3-1} \\binom{3}{1} 1^6 = (-1)^2 (3) (1) = 3 \\times 1 = 3$$\n\n3. For $k = 2$:\n   $$(-1)^{3-2} \\binom{3}{2} 2^6 = (-1)^1 (3) (64) = -3 \\times 64 = -192$$\n\n4. For $k = 3$:\n   $$(-1)^{3-3} \\binom{3}{3} 3^6 = (-1)^0 (1) (729) = 1 \\times 729 = 729$$\n\nNow, sum all the terms together:\n$$\\text{Total} = 0 + 3 - 192 + 729$$\n$$\\text{Total} = 3 - 192 = -189$$\n$$-189 + 729 = 540$$\n\nANSWER: 540",
+   "finish": "stop",
+   "latency_ms": 5287,
+   "cost_usd": 0.0001872,
+   "in": 44,
+   "out": 457
+  },
+  "maths-5": {
+   "ok": true,
+   "got": "457",
+   "text": "To find the number of integers from 1 to 1000 that are divisible by none of 3, 5, and 7, we can use the Principle of Inclusion-Exclusion.\n\nLet $U$ be the set of integers from 1 to 1000. The total number of integers is $|U| = 1000$.\n\nLet $A_3$, $A_5$, and $A_7$ be the sets of integers in $U$ that are divisible by 3, 5, and 7, respectively. \n\nWe want to find the number of integers not divisible by 3, 5, or 7, which is given by:\n$$|U| - |A_3 \\cup A_5 \\cup A_7|$$\n\nUsing the Principle of Inclusion-Exclusion:\n$$|A_3 \\cup A_5 \\cup A_7| = |A_3| + |A_5| + |A_7| - (|A_3 \\cap A_5| + |A_3 \\cap A_7| + |A_5 \\cap A_7|) + |A_3 \\cap A_5 \\cap A_7|$$\n\nNow, we calculate the size of each component:\n- Integers divisible by 3: \n  $$|A_3] = \\lfloor \\frac{1000}{3} \\rfloor = 333$$\n- Integers divisible by 5: \n  $$|A_5| = \\lfloor \\frac{1000}{5} \\rfloor = 200$$\n- Integers divisible by 7: \n  $$|A_7| = \\lfloor \\frac{1000}{7} \\rfloor = 142$$\n\n- Integers divisible by both 3 and 5 (i.e., by 15): \n  $$|A_3 \\cap A_5| = \\lfloor \\frac{1000}{15} \\rfloor = 66$$\n- Integers divisible by both 3 and 7 (i.e., by 21): \n  $$|A_3 \\cap A_7| = \\lfloor \\frac{1000}{21} \\rfloor = 47$$\n- Integers divisible by both 5 and 7 (i.e., by 35): \n  $$|A_5 \\cap A_7| = \\lfloor \\frac{1000}{35} \\rfloor = 28$$\n\n- Integers divisible by 3, 5, and 7 (i.e., by $3 \\times 5 \\times 7 = 105$): \n  $$|A_3 \\cap A_5 \\cap A_7| = \\lfloor \\frac{1000}{105} \\rfloor = 9$$\n\nNow, substitute these values into the Inclusion-Exclusion formula:\n$$|A_3 \\cup A_5 \\cup A_7| = (333 + 200 + 142) - (66 + 47 + 28) + 9$$\n$$|A_3 \\cup A_5 \\cup A_7| = 675 - 141 + 9 = 543$$\n\nFinally, subtract this from the total number of integers:\n$$\\text{Number of integers not divisible by 3, 5, or 7} = 1000 - 543 = 457$$\n\nANSWER: 457",
+   "finish": "stop",
+   "latency_ms": 15117,
+   "cost_usd": 0.0003246,
+   "in": 50,
+   "out": 799
+  },
+  "maths-6": {
+   "ok": true,
+   "got": "34650",
+   "text": "To find the number of distinct arrangements of the letters of the word **MISSISSIPPI**, we can use the formula for permutations of a multiset:\n\n$$\\frac{n!}{n_1! \\cdot n_2! \\cdot \\ldots \\cdot n_k!}$$\n\nwhere $n$ is the total number of items, and $n_1, n_2, \\ldots, n_k$ are the frequencies of each distinct item.\n\n1. **Count the total number of letters ($n$):**\n   The word MISSISSIPPI has 11 letters.\n\n2. **Count the frequency of each letter:**\n   - M: 1\n   - I: 4\n   - S: 4\n   - P: 2\n\n3. **Apply the formula:**\n   $$\\frac{11!}{1! \\cdot 4! \\cdot 4! \\cdot 2!} = \\frac{39,916,800}{1 \\cdot 24 \\cdot 24 \\cdot 2}$$\n\n   $$\\frac{39,916,800}{1152} = 34,650$$\n\nANSWER: 34650",
+   "finish": "stop",
+   "latency_ms": 1205,
+   "cost_usd": 0.0001103,
+   "in": 39,
+   "out": 266
+  },
+  "maths-7": {
+   "ok": true,
+   "got": "115",
+   "text": "To find the sum of the digits of $2^{100}$, we can write a short script or analyze the number mathematically. \n\n$2^{100}$ is approximately $1.267 \\times 10^{30}$, meaning it is a 31-digit number. Specifically, $2^{100} = 1,267,650,600,228,229,401,496,703,205,376$.\n\nLet's sum the individual digits of this number:\n$1 + 2 + 6 + 7 + 6 + 5 + 0 + 6 + 0 + 0 + 2 + 2 + 8 + 2 + 2 + 9 + 4 + 0 + 1 + 4 + 9 + 6 + 7 + 0 + 3 + 2 + 0 + 5 + 3 + 7 + 6$\n\nAdding them up step by step:\n$1+2=3$\n$+6=9$\n$+7=16$\n$+6=22$\n$+5=27$\n$+0=27$\n$+6=33$\n$+0=33$\n$+0=33$\n$+2=35$\n$+2=37$\n$+8=45$\n$+2=47$\n$+2=49$\n$+9=58$\n$+4=62$\n$+0=62$\n$+1=63$\n$+4=67$\n$+9=76$\n$+6=82$\n$+7=89$\n$+0=89$\n$+3=92$\n$+2=94$\n$+0=94$\n$+5=99$\n$+3=102$\n$+7=109$\n$+6=115$\n\nANSWER: 115",
+   "finish": "stop",
+   "latency_ms": 7374,
+   "cost_usd": 0.0001843,
+   "in": 39,
+   "out": 451
+  },
+  "maths-8": {
+   "ok": true,
+   "got": "96",
+   "text": "To find the number of positive integers up to 360 that are coprime to 360, we need to calculate Euler's totient function, $\\phi(360)$.\n\nFirst, find the prime factorization of 360:\n$$360 = 36 \\times 10 = (6^2) \\times (2 \\times 5) = (2^2 \\times 3^2) \\times (2 \\times 5) = 2^3 \\times 3^2 \\times 5^1$$\n\nUsing Euler's totient formula:\n$$\\phi(n) = n \\prod_{p | n} \\left(1 - \\frac{1}{p}\\right)$$\n\nSubstitute the prime factors of 360 into the formula:\n$$\\phi(360) = 360 \\times \\left(1 - \\frac{1}{2}\\right) \\times \\left(1 - \\frac{1}{3}\\right) \\times \\left(1 - \\frac{1}{5}\\right)$$\n\n$$\\phi(360) = 360 \\times \\frac{1}{2} \\times \\frac{2}{3} \\times \\frac{4}{5}$$\n\n$$\\phi(360) = 360 \\times \\frac{8}{30}$$\n\n$$\\phi(360) = 12 \\times 8 = 96$$\n\nANSWER: 96",
+   "finish": "stop",
+   "latency_ms": 8006,
+   "cost_usd": 0.0001338,
+   "in": 42,
+   "out": 324
+  },
+  "obscure-1": {
+   "ok": true,
+   "got": "1494",
+   "text": "To find the year the Treaty of Tordesillas was signed:\n\nThe Treaty of Tordesillas was signed on June 7, 1494, in Tordesillas, Spain. It divided the newly discovered lands outside Europe between the Portuguese Empire and the Spanish Empire (Crown of Castile).\n\nANSWER: 1494",
+   "finish": "stop",
+   "latency_ms": 6729,
+   "cost_usd": 3.12e-05,
+   "in": 36,
+   "out": 69
+  },
+  "obscure-2": {
+   "ok": true,
+   "got": "Hafnium",
+   "text": "To determine which element has the atomic number 72, we can look at the periodic table of elements. \n\n- Atomic number 71 is Lutetium (Lu).\n- Atomic number 72 is Hafnium (Hf).\n- Atomic number 73 is Tantalum (Ta).\n\nTherefore, the element with atomic number 72 is hafnium.\n\nANSWER: Hafnium",
+   "finish": "stop",
+   "latency_ms": 6168,
+   "cost_usd": 3.81e-05,
+   "in": 33,
+   "out": 87
+  },
+  "obscure-3": {
+   "ok": true,
+   "got": "Ouagadougou",
+   "text": "To find the capital of Burkina Faso, we can look at the country's geographical and political information. Burkina Faso is a landlocked country in West Africa. Its capital, largest city, and the cultural and economic center is Ouagadougou.\n\nANSWER: Ouagadougou",
+   "finish": "stop",
+   "latency_ms": 8881,
+   "cost_usd": 2.6e-05,
+   "in": 32,
+   "out": 57
+  },
+  "obscure-4": {
+   "ok": true,
+   "got": "Kurt Gödel",
+   "text": "To answer the question about who proved the incompleteness theorems in 1931, we look to the history of mathematical logic. \n\nThe famous incompleteness theorems—namely, the first and second incompleteness theorems—were proven by the Austrian-born mathematician, logician, and philosopher Kurt Gödel in 1931. These theorems fundamentally changed the philosophy of mathematics by showing that in any consistent formal system capable of doing basic arithmetic, there are true statements that cannot be proven within the system.\n\nANSWER: Kurt Gödel",
+   "finish": "stop",
+   "latency_ms": 1112,
+   "cost_usd": 4.73e-05,
+   "in": 37,
+   "out": 109
+  },
+  "obscure-5": {
+   "ok": true,
+   "got": "Rhea",
+   "text": "To determine the second-largest moon of Saturn, let's look at the sizes of Saturn's largest moons:\n\n1. **Titan** – By far the largest moon of Saturn (and the second-largest in the Solar System), with a mean radius of about 2,574 km.\n2. **Rhea** – The second-largest moon of Saturn, with a mean radius of about 763.8 km.\n3. **Iapetus** – The third-largest moon, with a mean radius of about 734.5 km.\n\nTherefore, Rhea is the second-largest moon of Saturn.\n\nANSWER: Rhea",
+   "finish": "stop",
+   "latency_ms": 6719,
+   "cost_usd": 5.9e-05,
+   "in": 34,
+   "out": 139
+  },
+  "obscure-6": {
+   "ok": true,
+   "got": "Mikhail Bulgakov",
+   "text": "To answer the question regarding who wrote the novel 'The Master and Margarita', we look to the famous Russian author of the 20th century, Mikhail Bulgakov. He wrote the novel between 1928 and 1940, during the Soviet era, though it was not published in its entirety until 1966–1967, long after his death.\n\nANSWER: Mikhail Bulgakov",
+   "finish": "stop",
+   "latency_ms": 1063,
+   "cost_usd": 3.82e-05,
+   "in": 34,
+   "out": 87
+  },
+  "obscure-7": {
+   "ok": true,
+   "got": "421",
+   "text": "To answer the question about which HTTP status code means 'Misdirected Request':\n\nThe HTTP status code `421` is defined in the HTTP/2 specification (RFC 7540, Section 9.1.2) as \"Misdirected Request\". It indicates that the request was directed at a server that is not able to produce a response (for example, because a connection was reused for a different origin).\n\nANSWER: 421",
+   "finish": "stop",
+   "latency_ms": 7715,
+   "cost_usd": 4.1e-05,
+   "in": 34,
+   "out": 94
+  },
+  "obscure-8": {
+   "ok": true,
+   "got": "June 7",
+   "text": "To find the date 100 days after 28 February 2024, we first need to account for the days in each month following February.\n\n1. Note that 2024 is a leap year, so February has 29 days.\n2. Days remaining in February after 28 February:\n   $29 - 28 = 1$ day.\n   Remaining days to add: $100 - 1 = 99$ days.\n\n3. Next is March, which has 31 days:\n   Remaining days after March: $99 - 31 = 68$ days.\n\n4. Next is April, which has 30 days:\n   Remaining days after April: $68 - 30 = 38$ days.\n\n5. Next is May, which has 31 days:\n   Remaining days after May: $38 - 31 = 7$ days.\n\n6. The remaining 7 days fall into June, landing on June 7.\n\nANSWER: June 7",
+   "finish": "stop",
+   "latency_ms": 7161,
+   "cost_usd": 9.86e-05,
+   "in": 50,
+   "out": 234
+  },
+  "hard-1": {
+   "ok": false,
+   "got": "4433674058",
+   "text": "To find the product of 48273 and 91846, we perform the multiplication:\n\n$$48273 \\times 91846 = 4,433,674,058$$\n\nANSWER: 4433674058",
+   "finish": "stop",
+   "latency_ms": 960,
+   "cost_usd": 3.17e-05,
+   "in": 41,
+   "out": 69
+  },
+  "hard-2": {
+   "ok": false,
+   "got": "82539",
+   "text": "To find the sum of all prime numbers below 500, we need to identify all prime numbers strictly less than 500 and add them together.\n\nThe prime numbers below 500 are:\n2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499.\n\nSumming these values gives:\n82539\n\nANSWER: 82539",
+   "finish": "stop",
+   "latency_ms": 6519,
+   "cost_usd": 0.0002086,
+   "in": 38,
+   "out": 512
+  },
+  "hard-3": {
+   "ok": false,
+   "got": "2364",
+   "text": "To find the total number of times the digit 1 is written when listing all integers from 1 to 4321, we can count the occurrences of the digit 1 in each position (units, tens, hundreds, thousands) separately.\n\nLet's pad all numbers with leading zeros to 4 digits, ranging from $0000$ to $4321$. (Note: $0000$ to $0009$ has the same count of '1's as $1$ to $9$).\n\nWe are counting the number of occurrences of '1' in numbers from $0000$ to $4321$. We can split this into two ranges:\n1. From $0000$ to $3999$\n2. From $4000$ to $4321$\n\n### Part 1: From $0000$ to $3999$\nThis range contains 4000 numbers (from $0$ to $3999$). Each of the four positions (thousands, hundreds, tens, units) is filled by the digits $0, 1, 2, 3$ equally often in the thousands place, and $0$ to $9$ in the other places.\n\n- **Thousands place:** \n  The thousands digit goes from $0$ to $3$. The digit '1' appears when the thousands digit is $1$. \n  The numbers with '1' in the thousands place range from $1000$ to $1999$, which is $1000$ numbers.\n\n- **Hundreds, Tens, and Units places:**\n  For each of the 4000 numbers, the distribution of digits $0-9$ in the hundreds, tens, and units places is completely uniform. \n  In 4000 four-digit numbers, there are $4000 \\times 3 = 12000$ total digit slots in these three positions.\n  Since each digit from $0$ to $9$ appears equally often, the digit '1' appears:\n  $\\frac{12000}{10} = 1200$ times.\n\nTotal for $0000$ to $3999$:\n$1000 \\text{ (thousands)} + 1200 \\text{ (other places)} = 2200$ times.\n\n---\n\n### Part 2: From $4000$ to $4321$\nNow we count the occurrences of '1' in the range from $4000$ to $4321$.\n\n- **Thousands place:** \n  The thousands digit is $4$ for all these numbers, so it never contributes a '1'. (0 times)\n\n- **Hundreds place:** \n  The hundreds digit ranges from $0$ to $3$ ($4000$ to $4321$). \n  Specifically, the hundreds digit is '1' in the numbers from $4100$ to $4199$. There are $100$ such numbers. So, 100 times.\n\n- **Tens place:** \n  We look for numbers where the tens digit is '1' between $4000$ and $4321$.\n  These are in the blocks:\n  - $4010$ to $4019$ (10 numbers)\n  - $4110$ to $4119$ (10 numbers)\n  - $4210$ to $4219$ (10 numbers)\n  - $4310$ to $4311$ (2 numbers)\n  Total = $10 + 10 + 10 + 2 = 32$ times.\n\n- **Units place:** \n  We look for numbers where the units digit is '1' between $4000$ and $4321$.\n  These occur every 10 numbers ending in 1:\n  $4001, 4011, 4021, \\dots, 4311$.\n  The tens digits in these numbers go from $0$ to $31$ (since $4311$ has a tens digit of $3$).\n  Specifically, the numbers are $4001, 4011, \\dots, 4311$. The tens digit goes from $0$ to $31$, which gives $32$ numbers ($0$ through $31$ inclusive). So, 32 times.\n\nTotal for $4000$ to $4321$:\n$0 + 100 + 32 + 32 = 164$ times.\n\n---\n\n### Total Count\nAdding the counts from both ranges:\n$2200 + 164 = 2364$\n\nANSWER: 2364",
+   "finish": "stop",
+   "latency_ms": 20072,
+   "cost_usd": 0.0004467,
+   "in": 47,
+   "out": 1105
+  },
+  "hard-4": {
+   "ok": true,
+   "got": "1848",
+   "text": "To find the number of ways to place two identical knights on an $8 \\times 8$ chessboard such that they do not attack each other, we can use the total number of ways to place two knights and subtract the number of ways they attack each other.\n\n1. **Total number of ways to place two identical knights:**\n   An $8 \\times 8$ chessboard has $64$ squares. Since the knights are identical, the number of ways to choose 2 squares out of 64 is given by the combination formula:\n   $$\\binom{64}{2} = \\frac{64 \\times 63}{2} = 2016$$\n\n2. **Number of ways two knights attack each other:**\n   A knight attacks another if they are separated by an L-shape (2 squares in one direction and 1 square in the perpendicular direction). \n   \n   Let's count the number of knight-to-knight attacking pairs by considering the knight's moves from each square:\n   - A knight in the center of the board has 8 possible moves.\n   - Near the edges, they have fewer moves (3, 4, or 6).\n   \n   Instead of counting square by square, we can count the number of directed edges in the knight's graph on the chessboard:\n   - On an $8 \\times 8$ board, the number of $2 \\times 3$ rectangles is $(8-2+1) \\times (8-3+1) = 7 \\times 6 = 42$.\n   - Similarly, the number of $3 \\times 2$ rectangles is $(8-3+1) \\times (8-2+1) = 6 \\times 7 = 42$.\n   - In each $2 \\times 3$ or $3 \\times 2$ rectangle, there are exactly 2 pairs of squares that are a knight's move apart.\n   - Therefore, the total number of attacking pairs (undirected edges in the knight's graph) is:\n   $$(42 + 42) \\times 2 = 84 \\times 2 = 168$$\n\n3. **Number of safe placements:**\n   Subtract the attacking pairs from the total possible pairs:\n   $$2016 - 168 = 1848$$\n\nANSWER: 1848",
+   "finish": "stop",
+   "latency_ms": 13189,
+   "cost_usd": 0.0002138,
+   "in": 50,
+   "out": 522
+  },
+  "hard-5": {
+   "ok": true,
+   "got": "14",
+   "text": "To determine the number of non-isomorphic groups of order 16, we can use the classification of finite groups whose order is a power of a prime ($p^n$). \n\nFor $p=2$ and $n=4$, the order is $16 = 2^4$. It is a standard result in group theory that there are 14 groups of order 16 up to isomorphism. \n\nThese consist of:\n1. The abelian groups (of which there are 3):\n   - $\\mathbb{Z}_{16}$\n   - $\\mathbb{Z}_8 \\times \\mathbb{Z}_2$\n   - $\\mathbb{Z}_4 \\times \\mathbb{Z}_4$\n2. The non-abelian groups (of which there are 11):\n   - Dihedral group of order 16 ($D_4$ or $D_8$ depending on notation, often denoted $D_{16}$)\n   - Generalized quaternion group ($Q_{16}$)\n   - Semidihedral group ($SD_{16}$)\n   - Modular group of order 16 ($M_{16}$)\n   - Plus 7 other non-abelian groups.\n\nIn total, there are 14 such groups.\n\nANSWER: 14",
+   "finish": "stop",
+   "latency_ms": 48830,
+   "cost_usd": 0.0001143,
+   "in": 39,
+   "out": 276
+  },
+  "hard-6": {
+   "ok": true,
+   "got": "432",
+   "text": "To find the number of spanning trees of the complete bipartite graph $K_{m,n}$, we can use Cayley's generalization for complete bipartite graphs. \n\nFor a complete bipartite graph $K_{m,n}$ with partitions of sizes $m$ and $n$, the number of spanning trees is given by the formula:\n$$T(K_{m,n}) = m^{n-1} n^{m-1}$$\n\nIn this problem, we have $m = 3$ and $n = 4$. Substituting these values into the formula:\n$$T(K_{3,4}) = 3^{4-1} \\cdot 4^{3-1}$$\n$$T(K_{3,4}) = 3^3 \\cdot 4^2$$\n$$T(K_{3,4}) = 27 \\cdot 16$$\n\nCalculating the final product:\n$$27 \\cdot 16 = 432$$\n\nANSWER: 432",
+   "finish": "stop",
+   "latency_ms": 1190,
+   "cost_usd": 9.01e-05,
+   "in": 41,
+   "out": 215
+  },
+  "hard-7": {
+   "ok": true,
+   "got": "Ivo Andrić",
+   "text": "To answer the question of who won the Nobel Prize in Literature in 1961:\n\nThe 1961 Nobel Prize in Literature was awarded to the Yugoslavian author Ivo Andrić \"for the epic force with which he has traced themes and depicted human destinies drawn from the history of his country.\"\n\nANSWER: Ivo Andrić",
+   "finish": "stop",
+   "latency_ms": 7334,
+   "cost_usd": 3.18e-05,
+   "in": 38,
+   "out": 70
+  },
+  "hard-8": {
+   "ok": true,
+   "got": "George Enescu",
+   "text": "To answer the question, we need to identify the composer of the opera *Oedipe*. \n\n*Oedipe* is a tragic opera in four acts with a libretto by Edmond Fleg and music by the Romanian composer **George Enescu**. It is based on the Oedipus myth from Greek mythology, specifically incorporating elements from both *Oedipus Rex* and *Oedipus at Colonus* by Sophocles. The opera was first performed at the Paris Opéra on March 13, 1936.\n\nANSWER: George Enescu",
+   "finish": "stop",
+   "latency_ms": 6426,
+   "cost_usd": 5.2e-05,
+   "in": 44,
+   "out": 119
+  },
+  "hard-9": {
+   "ok": true,
+   "got": "RFC 7519",
+   "text": "To find the RFC number that defines the JSON Web Token (JWT), we can look up the standard specification published by the Internet Engineering Task Force (IETF). \n\nJSON Web Token (JWT) is defined in **RFC 7519**.\n\nANSWER: RFC 7519",
+   "finish": "stop",
+   "latency_ms": 5883,
+   "cost_usd": 2.74e-05,
+   "in": 34,
+   "out": 60
+  },
+  "hard-10": {
+   "ok": true,
+   "got": "Mikhail Kalatozov",
+   "text": "To answer the question about who directed the 1957 Soviet film 'The Cranes Are Flying':\n\nThe film was directed by the Soviet film director, screenwriter, and cinematographer Mikhail Kalatozov.\n\nANSWER: Mikhail Kalatozov",
+   "finish": "stop",
+   "latency_ms": 997,
+   "cost_usd": 2.37e-05,
+   "in": 41,
+   "out": 49
+  },
+  "hard-11": {
+   "ok": true,
+   "got": "Lahore",
+   "text": "To determine the birthplace of the astrophysicist Subrahmanyan Chandrasekhar, we look at his biographical details. Subrahmanyan Chandrasekhar was born on October 19, 1910, in Lahore, which was then part of British India (now located in Pakistan).\n\nANSWER: Lahore",
+   "finish": "stop",
+   "latency_ms": 13171,
+   "cost_usd": 2.78e-05,
+   "in": 38,
+   "out": 60
+  },
+  "hard-12": {
+   "ok": true,
+   "got": "Halldór Laxness",
+   "text": "To answer the question regarding who won the Nobel Prize in Literature in 1955, we look at the list of Nobel laureates. The prize in 1955 was awarded to the Icelandic author Halldór Laxness \"for his vivid epic power which has renewed the great narrative art of Iceland.\"\n\nANSWER: Halldór Laxness",
+   "finish": "stop",
+   "latency_ms": 6753,
+   "cost_usd": 3.26e-05,
+   "in": 38,
+   "out": 72
+  }
+ }
+}

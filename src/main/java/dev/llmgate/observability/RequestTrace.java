@@ -13,6 +13,7 @@ import dev.llmgate.cache.CachedAnswer;
 import dev.llmgate.provider.ProviderException;
 import dev.llmgate.resilience.Attempt;
 import dev.llmgate.routing.ModelRoute;
+import dev.llmgate.routing.RoutePlan;
 
 /**
  * Collects facts about one request while it runs (route, first token, usage...) and turns them into a
@@ -43,6 +44,12 @@ public final class RequestTrace {
     private Double cacheSimilarity;
     /** Set on a cache hit: the request was answered without calling any model. */
     private CachedAnswer cachedAnswer;
+    private RoutePlan plan;
+    /** "auto": the model whose empty answer was thrown away, and what that cost. */
+    private String escalatedFrom;
+    private double discardedUsd;
+    private int discardedPrompt;
+    private int discardedCompletion;
 
     public RequestTrace(ChatCompletionRequest request) {
         this.requestedModel = request.model();
@@ -53,9 +60,24 @@ public final class RequestTrace {
         this.route = route;
     }
 
-    /** The model the client asked for (first in the fallback chain). */
-    public void primary(ModelRoute primary) {
-        this.primary = primary;
+    public void plan(RoutePlan plan) {
+        this.plan = plan;
+        this.primary = plan.chain().get(0);
+    }
+
+    /** An answer that was paid for but thrown away: its cost and tokens are added to the final ones. */
+    public void escalated(ModelRoute from, Usage discarded, Double costUsd) {
+        this.escalatedFrom = from.modelId();
+        if (discarded != null) {
+            discardedPrompt += discarded.promptTokens();
+            discardedCompletion += discarded.completionTokens();
+        }
+        discardedUsd += costUsd == null ? 0 : costUsd;
+    }
+
+    /** The model "auto" started on, if a stronger one had to take over because its answer was empty. */
+    public String escalatedFrom() {
+        return escalatedFrom;
     }
 
     /** The failover executor appends every call here as it happens. */
@@ -63,14 +85,22 @@ public final class RequestTrace {
         return attempts;
     }
 
-    /** The asked-for model, if a different one answered; else null. */
+    /**
+     * The asked-for model, if a different one answered; else null. Stepping up the "auto" ladder because of an
+     * empty answer is the router working as intended, not a fallback; moving on because of an outage is one.
+     */
     public String fallbackFrom() {
+        if (escalatedFrom != null && route != null && plan.inLadder(route.modelId())) {
+            return null;
+        }
         return route != null && primary != null && !route.modelId().equals(primary.modelId()) ? primary.modelId() : null;
     }
 
-    public void usage(Usage usage, Double costUsd) {
+    /** @return the request's total cost, including any discarded answer */
+    public Double usage(Usage usage, Double costUsd) {
         this.usage = usage;
-        this.costUsd = costUsd;
+        this.costUsd = costUsd == null ? (discardedUsd > 0 ? (Double) discardedUsd : null) : (Double) (costUsd + discardedUsd);
+        return this.costUsd;
     }
 
     /** What the cache did: none, miss, refresh, hit-exact, hit-semantic. */
@@ -157,7 +187,7 @@ public final class RequestTrace {
             return new RequestRecord(id, createdAt, null, requestedModel, a.modelId(), isCatalog(primary),
                     "cache", a.upstreamModel(), stream, outcome, status, errorCode, errorMessage, finishReason,
                     null, null, BigDecimal.ZERO, elapsedMs(), ttftMs, cache, 0, null, null, cacheSimilarity,
-                    a.costUsd() == null ? null : BigDecimal.valueOf(a.costUsd()));
+                    a.costUsd() == null ? null : BigDecimal.valueOf(a.costUsd()), null);
         }
         // When everything failed there is no serving route: describe the last model tried.
         ModelRoute shown = route != null ? route : attempts.isEmpty() ? null : attempts.get(attempts.size() - 1).route();
@@ -176,9 +206,10 @@ public final class RequestTrace {
                 errorCode,
                 errorMessage,
                 finishReason,
-                usage == null ? null : usage.promptTokens(),
-                usage == null ? null : usage.completionTokens(),
-                costUsd == null ? null : BigDecimal.valueOf(costUsd),
+                total(usage == null ? null : usage.promptTokens(), discardedPrompt),
+                total(usage == null ? null : usage.completionTokens(), discardedCompletion),
+                // costUsd is unset if the stronger model then failed: the discarded answer was still billed
+                costUsd != null ? BigDecimal.valueOf(costUsd) : discardedUsd > 0 ? BigDecimal.valueOf(discardedUsd) : null,
                 elapsedMs(),
                 ttftMs,
                 cache,
@@ -186,7 +217,12 @@ public final class RequestTrace {
                 fallbackFrom(),
                 attempts.isEmpty() ? null : attempts.stream().map(Attempt::describe).collect(Collectors.joining(", ")),
                 cacheSimilarity,
-                null);
+                null,
+                escalatedFrom);
+    }
+
+    private static Integer total(Integer last, int discarded) {
+        return last == null ? (discarded > 0 ? (Integer) discarded : null) : (Integer) (last + discarded);
     }
 
     private static boolean isCatalog(ModelRoute r) {

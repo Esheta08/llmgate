@@ -1,0 +1,751 @@
+[
+ {
+  "id": "fact-1",
+  "category": "fact",
+  "split": "dev",
+  "prompt": "What is the capital of Australia?",
+  "answers": [
+   "canberra"
+  ]
+ },
+ {
+  "id": "fact-2",
+  "category": "fact",
+  "split": "test",
+  "prompt": "Which planet is known as the Red Planet?",
+  "answers": [
+   "mars"
+  ]
+ },
+ {
+  "id": "fact-3",
+  "category": "fact",
+  "split": "dev",
+  "prompt": "How many continents are there?",
+  "answers": [
+   "7",
+   "seven"
+  ]
+ },
+ {
+  "id": "fact-4",
+  "category": "fact",
+  "split": "test",
+  "prompt": "What gas do plants absorb from the air for photosynthesis?",
+  "answers": [
+   "carbon dioxide",
+   "co2"
+  ]
+ },
+ {
+  "id": "fact-5",
+  "category": "fact",
+  "split": "dev",
+  "prompt": "Who painted the Mona Lisa?",
+  "answers": [
+   "leonardo da vinci",
+   "da vinci",
+   "leonardo"
+  ]
+ },
+ {
+  "id": "fact-6",
+  "category": "fact",
+  "split": "test",
+  "prompt": "What is the chemical symbol for gold?",
+  "answers": [
+   "au"
+  ]
+ },
+ {
+  "id": "fact-7",
+  "category": "fact",
+  "split": "dev",
+  "prompt": "What is the largest ocean on Earth?",
+  "answers": [
+   "pacific",
+   "pacific ocean",
+   "the pacific ocean"
+  ]
+ },
+ {
+  "id": "fact-8",
+  "category": "fact",
+  "split": "test",
+  "prompt": "In which country would you find the Great Pyramid of Giza?",
+  "answers": [
+   "egypt"
+  ]
+ },
+ {
+  "id": "extract-1",
+  "category": "extract",
+  "split": "dev",
+  "prompt": "Is this review positive or negative?\n\nI ordered the standing desk three weeks ago. The box arrived with a torn corner, but the desk itself was fine. Assembly took about forty minutes with two people, and the instructions were clear enough. The motor is quiet and the memory presets work every time. My old desk wobbled at full height; this one does not move at all, even when I lean on it. Customer service answered my question about cable trays within an hour. I would buy it again without hesitation and have already recommended it to two colleagues.",
+  "answers": [
+   "positive"
+  ]
+ },
+ {
+  "id": "extract-2",
+  "category": "extract",
+  "split": "test",
+  "prompt": "What is the ticket number mentioned in this message?\n\nHi team, this is Priya from the Pune office. Since this morning's update nobody on our floor can print. The printer shows as online and the test page works from the device itself, but jobs sent from laptops stay in the queue forever. We restarted the print server twice and reinstalled the driver on one laptop, with no change. Rahul thinks it is related to the new firewall rule. The ticket number from last month's similar problem was INC-48213. We have client documents to print before 4 pm, so please treat this as urgent. Thanks!",
+  "answers": [
+   "inc-48213",
+   "inc48213"
+  ]
+ },
+ {
+  "id": "extract-3",
+  "category": "extract",
+  "split": "dev",
+  "prompt": "Who will prepare the hiring plan?\n\nNotes from Tuesday: Anna presented the Q3 figures and said revenue was up nine percent. Ben asked whether the increase came from new customers. Anna said mostly renewals. Carla will prepare the hiring plan by Friday. Ben will book the venue for the offsite. David was on leave. The next meeting moves from Tuesday to Thursday because of the holiday. Everyone agreed to keep the meeting under thirty minutes from now on.",
+  "answers": [
+   "carla"
+  ]
+ },
+ {
+  "id": "extract-4",
+  "category": "extract",
+  "split": "test",
+  "prompt": "How many people did it take to assemble the desk, according to this review?\n\nI ordered the standing desk three weeks ago. The box arrived with a torn corner, but the desk itself was fine. Assembly took about forty minutes with two people, and the instructions were clear enough. The motor is quiet and the memory presets work every time. My old desk wobbled at full height; this one does not move at all, even when I lean on it. Customer service answered my question about cable trays within an hour. I would buy it again without hesitation and have already recommended it to two colleagues.",
+  "answers": [
+   "2",
+   "two",
+   "two people",
+   "2 people"
+  ]
+ },
+ {
+  "id": "extract-5",
+  "category": "extract",
+  "split": "dev",
+  "prompt": "Which office is the sender from?\n\nHi team, this is Priya from the Pune office. Since this morning's update nobody on our floor can print. The printer shows as online and the test page works from the device itself, but jobs sent from laptops stay in the queue forever. We restarted the print server twice and reinstalled the driver on one laptop, with no change. Rahul thinks it is related to the new firewall rule. The ticket number from last month's similar problem was INC-48213. We have client documents to print before 4 pm, so please treat this as urgent. Thanks!",
+  "answers": [
+   "pune",
+   "pune office",
+   "the pune office"
+  ]
+ },
+ {
+  "id": "extract-6",
+  "category": "extract",
+  "split": "test",
+  "prompt": "To which day does the next meeting move?\n\nNotes from Tuesday: Anna presented the Q3 figures and said revenue was up nine percent. Ben asked whether the increase came from new customers. Anna said mostly renewals. Carla will prepare the hiring plan by Friday. Ben will book the venue for the offsite. David was on leave. The next meeting moves from Tuesday to Thursday because of the holiday. Everyone agreed to keep the meeting under thirty minutes from now on.",
+  "answers": [
+   "thursday"
+  ]
+ },
+ {
+  "id": "extract-7",
+  "category": "extract",
+  "split": "dev",
+  "prompt": "By what time do they need to print the client documents?\n\nHi team, this is Priya from the Pune office. Since this morning's update nobody on our floor can print. The printer shows as online and the test page works from the device itself, but jobs sent from laptops stay in the queue forever. We restarted the print server twice and reinstalled the driver on one laptop, with no change. Rahul thinks it is related to the new firewall rule. The ticket number from last month's similar problem was INC-48213. We have client documents to print before 4 pm, so please treat this as urgent. Thanks!",
+  "answers": [
+   "4 pm",
+   "4pm",
+   "4 p.m.",
+   "4:00 pm"
+  ]
+ },
+ {
+  "id": "extract-8",
+  "category": "extract",
+  "split": "test",
+  "prompt": "Who was on leave?\n\nNotes from Tuesday: Anna presented the Q3 figures and said revenue was up nine percent. Ben asked whether the increase came from new customers. Anna said mostly renewals. Carla will prepare the hiring plan by Friday. Ben will book the venue for the offsite. David was on leave. The next meeting moves from Tuesday to Thursday because of the holiday. Everyone agreed to keep the meeting under thirty minutes from now on.",
+  "answers": [
+   "david"
+  ]
+ },
+ {
+  "id": "edit-1",
+  "category": "edit",
+  "split": "dev",
+  "prompt": "Write the word 'gateway' in capital letters.",
+  "answers": [
+   "exact:GATEWAY"
+  ]
+ },
+ {
+  "id": "edit-2",
+  "category": "edit",
+  "split": "test",
+  "prompt": "What is the plural of 'mouse' (the animal)?",
+  "answers": [
+   "mice"
+  ]
+ },
+ {
+  "id": "edit-3",
+  "category": "edit",
+  "split": "dev",
+  "prompt": "What is the past tense of 'go'?",
+  "answers": [
+   "went"
+  ]
+ },
+ {
+  "id": "edit-4",
+  "category": "edit",
+  "split": "test",
+  "prompt": "Translate 'thank you' into French. Reply with the one word.",
+  "answers": [
+   "merci"
+  ]
+ },
+ {
+  "id": "edit-5",
+  "category": "edit",
+  "split": "dev",
+  "prompt": "Correct the spelling of this word: 'recieve'.",
+  "answers": [
+   "receive"
+  ]
+ },
+ {
+  "id": "edit-6",
+  "category": "edit",
+  "split": "test",
+  "prompt": "Give a one-word antonym of 'ancient'.",
+  "answers": [
+   "modern",
+   "new",
+   "recent",
+   "contemporary"
+  ]
+ },
+ {
+  "id": "edit-7",
+  "category": "edit",
+  "split": "dev",
+  "prompt": "Put these words in alphabetical order, separated by commas: pear, apple, mango.",
+  "answers": [
+   "apple, mango, pear",
+   "apple,mango,pear"
+  ]
+ },
+ {
+  "id": "edit-8",
+  "category": "edit",
+  "split": "test",
+  "prompt": "What is the first letter of the word 'redis'?",
+  "answers": [
+   "r"
+  ]
+ },
+ {
+  "id": "arith-1",
+  "category": "arith",
+  "split": "dev",
+  "prompt": "A train travels 180 km in 2.5 hours. What is its average speed in km/h?",
+  "answers": [
+   "72",
+   "72 km/h"
+  ]
+ },
+ {
+  "id": "arith-2",
+  "category": "arith",
+  "split": "test",
+  "prompt": "A shirt costs 800 rupees after a 20% discount. What was the original price in rupees?",
+  "answers": [
+   "1000",
+   "1,000",
+   "1000 rupees",
+   "1,000 rupees"
+  ]
+ },
+ {
+  "id": "arith-3",
+  "category": "arith",
+  "split": "dev",
+  "prompt": "A tank fills in 6 hours with pipe A and 3 hours with pipe B. How many hours with both open?",
+  "answers": [
+   "2",
+   "2 hours"
+  ]
+ },
+ {
+  "id": "arith-4",
+  "category": "arith",
+  "split": "test",
+  "prompt": "I buy 3 notebooks at 45 rupees and 4 pens at 12 rupees, and pay with 200 rupees. How much change do I get, in rupees?",
+  "answers": [
+   "17",
+   "17 rupees"
+  ]
+ },
+ {
+  "id": "arith-5",
+  "category": "arith",
+  "split": "dev",
+  "prompt": "The average of five numbers is 18. Four of them are 12, 20, 15 and 22. What is the fifth?",
+  "answers": [
+   "21"
+  ]
+ },
+ {
+  "id": "arith-6",
+  "category": "arith",
+  "split": "test",
+  "prompt": "A service handles 250 requests per second. How many requests does it handle in 3 hours?",
+  "answers": [
+   "2700000",
+   "2,700,000",
+   "2.7 million"
+  ]
+ },
+ {
+  "id": "arith-7",
+  "category": "arith",
+  "split": "dev",
+  "prompt": "A price rises 10% and then falls 10%. What percentage of the original price is it now?",
+  "answers": [
+   "99",
+   "99%"
+  ]
+ },
+ {
+  "id": "arith-8",
+  "category": "arith",
+  "split": "test",
+  "prompt": "Ravi is twice as old as Meera. In 6 years their ages will add up to 48. How old is Ravi now?",
+  "answers": [
+   "24"
+  ]
+ },
+ {
+  "id": "code-1",
+  "category": "code",
+  "split": "dev",
+  "prompt": "What does this Python code print?\n\nx = [1, 2, 3]\ny = x\ny.append(4)\nprint(len(x))",
+  "answers": [
+   "4"
+  ]
+ },
+ {
+  "id": "code-2",
+  "category": "code",
+  "split": "test",
+  "prompt": "What does this Python code print?\n\ndef f(a, b=[]):\n    b.append(a)\n    return b\n\nf(1)\nf(2)\nprint(f(3))",
+  "answers": [
+   "[1, 2, 3]",
+   "[1,2,3]"
+  ]
+ },
+ {
+  "id": "code-3",
+  "category": "code",
+  "split": "dev",
+  "prompt": "What is the worst-case time complexity of quicksort, in big-O notation?",
+  "answers": [
+   "o(n^2)",
+   "o(n²)",
+   "o(n**2)"
+  ]
+ },
+ {
+  "id": "code-4",
+  "category": "code",
+  "split": "test",
+  "prompt": "What does this Java code print?\n\nInteger a = 1000, b = 1000;\nInteger c = 100, d = 100;\nSystem.out.println((a == b) + \" \" + (c == d));",
+  "answers": [
+   "false true"
+  ]
+ },
+ {
+  "id": "code-5",
+  "category": "code",
+  "split": "dev",
+  "prompt": "What does this Python code print?\n\nfuncs = [lambda: i for i in range(3)]\nprint([f() for f in funcs])",
+  "answers": [
+   "[2, 2, 2]",
+   "[2,2,2]"
+  ]
+ },
+ {
+  "id": "code-6",
+  "category": "code",
+  "split": "test",
+  "prompt": "What does this JavaScript print?\n\nconsole.log([10, 9, 1].sort().join(','));",
+  "answers": [
+   "1,10,9"
+  ]
+ },
+ {
+  "id": "code-7",
+  "category": "code",
+  "split": "dev",
+  "prompt": "What does this Python code print?\n\nprint(sum(i * j for i in range(1, 5) for j in range(i, 5) if (i + j) % 2))",
+  "answers": [
+   "24"
+  ]
+ },
+ {
+  "id": "code-8",
+  "category": "code",
+  "split": "test",
+  "prompt": "What does this Python code print?\n\ns = 0\nfor i in range(1, 20):\n    if i % 4 == 0:\n        continue\n    if i > 13:\n        break\n    s += i\nprint(s)",
+  "answers": [
+   "67"
+  ]
+ },
+ {
+  "id": "logic-1",
+  "category": "logic",
+  "split": "dev",
+  "prompt": "All bloops are razzies and all razzies are lazzies. Are all bloops lazzies? Yes or no.",
+  "answers": [
+   "yes"
+  ]
+ },
+ {
+  "id": "logic-2",
+  "category": "logic",
+  "split": "test",
+  "prompt": "Tom is taller than Sam. Sam is taller than Raj. Raj is taller than Lee. Who is second tallest?",
+  "answers": [
+   "sam"
+  ]
+ },
+ {
+  "id": "logic-3",
+  "category": "logic",
+  "split": "dev",
+  "prompt": "Three boxes are labelled Apples, Oranges and Mixed. Every label is wrong. You take one fruit from the box labelled Mixed and it is an apple. What is in the box labelled Oranges?",
+  "answers": [
+   "mixed",
+   "mixed fruit",
+   "apples and oranges",
+   "both",
+   "mixed (apples and oranges)"
+  ]
+ },
+ {
+  "id": "logic-4",
+  "category": "logic",
+  "split": "test",
+  "prompt": "On an island, knights always tell the truth and knaves always lie. A says: 'We are both knaves.' What is B?",
+  "answers": [
+   "knight",
+   "a knight",
+   "b is a knight"
+  ]
+ },
+ {
+  "id": "logic-5",
+  "category": "logic",
+  "split": "dev",
+  "prompt": "Sally has 3 brothers. Each brother has 2 sisters. How many sisters does Sally have?",
+  "answers": [
+   "1",
+   "one"
+  ]
+ },
+ {
+  "id": "logic-6",
+  "category": "logic",
+  "split": "test",
+  "prompt": "Five people finish a race. Asha beats Bala. Chen finishes right after Asha. Dev finishes last. Esha beats Asha. Who comes third?",
+  "answers": [
+   "chen"
+  ]
+ },
+ {
+  "id": "logic-7",
+  "category": "logic",
+  "split": "dev",
+  "prompt": "You have 12 balls that look identical; one is heavier. Using a balance scale, what is the smallest number of weighings that always finds it?",
+  "answers": [
+   "3",
+   "three"
+  ]
+ },
+ {
+  "id": "logic-8",
+  "category": "logic",
+  "split": "test",
+  "prompt": "Four cards show A, K, 4 and 7. Each has a letter on one side and a number on the other. Which cards must you turn over to test the rule 'if a card has a vowel on one side, it has an even number on the other'? List them separated by 'and'.",
+  "answers": [
+   "a and 7",
+   "7 and a"
+  ]
+ },
+ {
+  "id": "maths-1",
+  "category": "maths",
+  "split": "dev",
+  "prompt": "What is the remainder when 7^2025 is divided by 1000?",
+  "answers": [
+   "807"
+  ]
+ },
+ {
+  "id": "maths-2",
+  "category": "maths",
+  "split": "test",
+  "prompt": "How many 10-bit binary strings contain no two consecutive 1s?",
+  "answers": [
+   "144"
+  ]
+ },
+ {
+  "id": "maths-3",
+  "category": "maths",
+  "split": "dev",
+  "prompt": "How many ways can 6 letters be put into 6 addressed envelopes so that none is in the right one?",
+  "answers": [
+   "265"
+  ]
+ },
+ {
+  "id": "maths-4",
+  "category": "maths",
+  "split": "test",
+  "prompt": "How many functions from a set of 6 elements to a set of 3 elements are onto?",
+  "answers": [
+   "540"
+  ]
+ },
+ {
+  "id": "maths-5",
+  "category": "maths",
+  "split": "dev",
+  "prompt": "How many integers from 1 to 1000 are divisible by none of 3, 5 and 7?",
+  "answers": [
+   "457"
+  ]
+ },
+ {
+  "id": "maths-6",
+  "category": "maths",
+  "split": "test",
+  "prompt": "How many distinct arrangements are there of the letters of MISSISSIPPI?",
+  "answers": [
+   "34650",
+   "34,650"
+  ]
+ },
+ {
+  "id": "maths-7",
+  "category": "maths",
+  "split": "dev",
+  "prompt": "What is the sum of the digits of 2^100?",
+  "answers": [
+   "115"
+  ]
+ },
+ {
+  "id": "maths-8",
+  "category": "maths",
+  "split": "test",
+  "prompt": "How many positive integers up to 360 are coprime to 360?",
+  "answers": [
+   "96"
+  ]
+ },
+ {
+  "id": "obscure-1",
+  "category": "obscure",
+  "split": "dev",
+  "prompt": "In which year was the Treaty of Tordesillas signed?",
+  "answers": [
+   "1494"
+  ]
+ },
+ {
+  "id": "obscure-2",
+  "category": "obscure",
+  "split": "test",
+  "prompt": "Which element has atomic number 72?",
+  "answers": [
+   "hafnium",
+   "hf"
+  ]
+ },
+ {
+  "id": "obscure-3",
+  "category": "obscure",
+  "split": "dev",
+  "prompt": "What is the capital of Burkina Faso?",
+  "answers": [
+   "ouagadougou"
+  ]
+ },
+ {
+  "id": "obscure-4",
+  "category": "obscure",
+  "split": "test",
+  "prompt": "Who proved the incompleteness theorems in 1931?",
+  "answers": [
+   "kurt godel",
+   "godel",
+   "kurt gödel",
+   "gödel"
+  ]
+ },
+ {
+  "id": "obscure-5",
+  "category": "obscure",
+  "split": "dev",
+  "prompt": "What is the second-largest moon of Saturn?",
+  "answers": [
+   "rhea"
+  ]
+ },
+ {
+  "id": "obscure-6",
+  "category": "obscure",
+  "split": "test",
+  "prompt": "Who wrote the novel 'The Master and Margarita'?",
+  "answers": [
+   "mikhail bulgakov",
+   "bulgakov"
+  ]
+ },
+ {
+  "id": "obscure-7",
+  "category": "obscure",
+  "split": "dev",
+  "prompt": "Which HTTP status code means 'Misdirected Request'?",
+  "answers": [
+   "421"
+  ]
+ },
+ {
+  "id": "obscure-8",
+  "category": "obscure",
+  "split": "test",
+  "prompt": "What is the date exactly 100 days after 28 February 2024? Give month and day.",
+  "answers": [
+   "june 7",
+   "7 june"
+  ]
+ },
+ {
+  "id": "hard-1",
+  "category": "hard",
+  "split": "dev",
+  "prompt": "What is 48273 multiplied by 91846?",
+  "answers": [
+   "4433681958",
+   "4,433,681,958"
+  ]
+ },
+ {
+  "id": "hard-2",
+  "category": "hard",
+  "split": "test",
+  "prompt": "What is the sum of all prime numbers below 500?",
+  "answers": [
+   "21536",
+   "21,536"
+  ]
+ },
+ {
+  "id": "hard-3",
+  "category": "hard",
+  "split": "dev",
+  "prompt": "How many times is the digit 1 written when listing all integers from 1 to 4321?",
+  "answers": [
+   "2373",
+   "2,373"
+  ]
+ },
+ {
+  "id": "hard-4",
+  "category": "hard",
+  "split": "test",
+  "prompt": "In how many ways can two identical knights be placed on an 8x8 chessboard so that they do not attack each other?",
+  "answers": [
+   "1848",
+   "1,848"
+  ]
+ },
+ {
+  "id": "hard-5",
+  "category": "hard",
+  "split": "dev",
+  "prompt": "Up to isomorphism, how many groups of order 16 are there?",
+  "answers": [
+   "14",
+   "fourteen"
+  ]
+ },
+ {
+  "id": "hard-6",
+  "category": "hard",
+  "split": "test",
+  "prompt": "How many spanning trees does the complete bipartite graph K(3,4) have?",
+  "answers": [
+   "432"
+  ]
+ },
+ {
+  "id": "hard-7",
+  "category": "hard",
+  "split": "dev",
+  "prompt": "Who won the Nobel Prize in Literature in 1961?",
+  "answers": [
+   "ivo andric",
+   "ivo andrić",
+   "andric",
+   "andrić"
+  ]
+ },
+ {
+  "id": "hard-8",
+  "category": "hard",
+  "split": "test",
+  "prompt": "Who composed the opera 'Oedipe', first performed in Paris in 1936?",
+  "answers": [
+   "george enescu",
+   "enescu",
+   "georges enesco",
+   "george enesco"
+  ]
+ },
+ {
+  "id": "hard-9",
+  "category": "hard",
+  "split": "dev",
+  "prompt": "Which RFC number defines JSON Web Token (JWT)?",
+  "answers": [
+   "7519",
+   "rfc 7519",
+   "rfc7519"
+  ]
+ },
+ {
+  "id": "hard-10",
+  "category": "hard",
+  "split": "test",
+  "prompt": "Who directed the 1957 Soviet film 'The Cranes Are Flying'?",
+  "answers": [
+   "mikhail kalatozov",
+   "kalatozov"
+  ]
+ },
+ {
+  "id": "hard-11",
+  "category": "hard",
+  "split": "dev",
+  "prompt": "In which city was the astrophysicist Subrahmanyan Chandrasekhar born?",
+  "answers": [
+   "lahore"
+  ]
+ },
+ {
+  "id": "hard-12",
+  "category": "hard",
+  "split": "test",
+  "prompt": "Who won the Nobel Prize in Literature in 1955?",
+  "answers": [
+   "halldor laxness",
+   "halldór laxness",
+   "laxness",
+   "halldór kiljan laxness"
+  ]
+ }
+]

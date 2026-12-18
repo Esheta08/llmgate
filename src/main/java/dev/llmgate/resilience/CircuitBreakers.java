@@ -51,7 +51,9 @@ public class CircuitBreakers {
                 .permittedNumberOfCallsInHalfOpenState(c.halfOpenCalls())
                 .automaticTransitionFromOpenToHalfOpenEnabled(false) // move to HALF_OPEN on the next call
                 // A 400 is the client's fault, not the provider's: neither success nor failure.
-                .ignoreException(e -> e instanceof ProviderException p && p.isClientError())
+                // Neither a bad request nor an empty answer means the provider is unhealthy.
+                .ignoreException(e -> e instanceof EmptyAnswerException
+                        || e instanceof ProviderException p && p.isClientError())
                 .build();
         this.registry = CircuitBreakerRegistry.of(config);
         // resilience4j_circuitbreaker_state{name, state}, _calls_seconds{kind}, _failure_rate ... in Prometheus

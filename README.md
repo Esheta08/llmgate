@@ -17,8 +17,8 @@ what to do when a provider fails (retries, circuit breaker, fallback), whether t
 | 3 | Observability: request log (R2DBC), Prometheus, Grafana | ✅ done |
 | 4 | Reliability: retry, circuit breaker, fallback, chaos tests | ✅ done |
 | 5 | Exact cache (Redis) + semantic cache (pgvector) | ✅ done |
-| 6 | Smart routing | ⏳ next |
-| 7 | API keys, token-bucket rate limits, budgets | |
+| 6 | Smart routing: `model: "auto"` | ✅ done |
+| 7 | API keys, token-bucket rate limits, budgets | ⏳ next |
 | 8 | PII redaction (optional) | |
 | 9 | Benchmarks, AWS deploy | |
 
@@ -51,6 +51,7 @@ Add `-i` to see the gateway's own headers:
 | `X-LLMGate-Request-Id` | The request's row in `request_log` |
 | `X-LLMGate-Provider`, `X-LLMGate-Model` | Who actually answered |
 | `X-LLMGate-Fallback-From` | The model you asked for, if a fallback answered instead |
+| `X-LLMGate-Escalated-From` | For `auto`: the cheaper model whose empty answer was thrown away (see [Routing](#routing)) |
 | `X-LLMGate-Attempts` | Calls made, including retries and fallbacks |
 | `X-LLMGate-Cost-USD`, `X-LLMGate-Latency-Ms` | Non-streaming responses only |
 | `X-LLMGate-Cache` | `none`, `miss`, `refresh`, `hit-exact` or `hit-semantic` (see [Caching](#caching)) |
@@ -123,6 +124,7 @@ Clients choose a model with the normal `model` field. The catalog lives in `appl
 
 | `model` | Provider | Upstream model | USD per 1M tokens (in / out) |
 |---|---|---|---|
+| `auto` | the gateway chooses | see [Routing](#routing) | that of the models used |
 | `llama3.2:1b` (default) | ollama | llama3.2:1b | 0 / 0 |
 | `gpt-oss-20b` | groq | openai/gpt-oss-20b | 0.075 / 0.30 |
 | `gpt-oss-120b` | groq | openai/gpt-oss-120b | 0.15 / 0.60 |
@@ -321,6 +323,64 @@ curl -X DELETE localhost:8080/admin/chaos    # back to normal
 
 The Grafana dashboard has a **Resilience** row: circuit state per deployment over time, fallbacks per second (from → to, with the reason), calls by result (success, error, circuit_open, retry), and the share of requests answered by a fallback.
 
+## Routing
+
+`model: "auto"` lets the gateway choose. It asks `gpt-oss-20b` first. If that answer is empty because the model spent all of `max_tokens` on hidden reasoning (`finish_reason: "length"`, no text), the gateway throws it away and asks `gpt-oss-120b`.
+
+- **Streams escalate too.** Nothing is sent until the first real token, so the client never sees the discarded attempt.
+- **Costs are honest.** Both calls are billed, so the cost header, metrics and `request_log` include the discarded one.
+- **Escalation is not a fallback.** An outage or rate limit on the cheap model also moves the request up, but is reported as `X-LLMGate-Fallback-From`. Empty answers don't count against the circuit breaker.
+- A partly written answer is kept, and a model you name yourself is never switched for an empty answer.
+- The ladder is configuration: `llmgate.routing.auto` in `application.yml`.
+
+### How it was chosen
+
+`eval/` holds 76 prompts with known answers: 8 each of 8 everyday kinds (facts, extraction, editing, arithmetic, code, logic, maths, obscure facts) and 12 deliberately hard ones. Each model answered every prompt once, and the routing methods were then compared offline on those answers. Tuned methods were tuned on half the prompts (dev) and scored on the other half (test).
+
+| Method | Dev right | Test right | Test cost vs always large |
+|---|---|---|---|
+| Always small (`llama3.2:1b`) | 21/38 | 15/38 | -100% |
+| Always medium (`gpt-oss-20b`) | 35/38 | 35/38 | -58% |
+| Always large (`gpt-oss-120b`) | 38/38 | 37/38 | 0% |
+| Prompt length | 35/38 | 35/38 | -58% (it always picks medium) |
+| Nearest neighbours on embeddings | 36/38 | 36/38 | -29% |
+| **Medium, escalate when empty** (used) | 38/38 | 36/38 | **-45%** |
+| Nearest neighbours + escalate | 38/38 | 36/38 | -29% |
+| Perfect foresight | 38/38 | 37/38 | -60% |
+
+Predicting difficulty from the prompt didn't pay off: the embedding router matched the simple ladder's test score at a higher cost. Short prompts can be hard ("How many primes...") and long ones easy.
+
+**Over all 76 prompts:** 74 right against 75 for always large, for 31% less money.
+
+**Limits of this result:**
+- **The saving comes from easy prompts.** On the 64 everyday prompts `auto` costs 53% less with the same score (64/64). On the 12 hard ones it costs **21% more**, because it often pays for both models, and gets 10 right instead of 11.
+- **It can't catch a confident wrong answer**, only an empty one. Two hard prompts failed that way.
+- **The set is small.** A difference of one or two answers is noise. Also, the escalation rule was written after seeing which prompts failed, test half included, so the table flatters it. That is why there is a fresh live check below.
+- Two answers of the small model were marked wrong by hand, where the grader had matched the right word by accident (`OVERRIDES` in `collect_answers.py`).
+
+### Live check on new prompts
+
+`eval/validate_auto.py` ran 20 prompts through the running gateway (cache off). They were written after the design was frozen: 10 easy, 10 meant to be hard.
+
+| | Right | Total cost | p50 latency | Slowest |
+|---|---|---|---|---|
+| `auto` | 19/20 | $0.00347 (**-29%**) | 656 ms | 8.2 s |
+| Always `gpt-oss-120b` | 19/20 | $0.00488 | 781 ms | 4.5 s |
+
+- `gpt-oss-20b` answered 19 prompts itself. The one that escalated ran out of tokens on `gpt-oss-120b` too, so it was wrong either way, cost extra and was the slowest request.
+- So this run confirms the saving, but not that escalation rescues answers: always using `gpt-oss-20b` would have scored the same here. The evidence for that is the 76-prompt set, where escalating fixed 4 of the 6 prompts it got wrong.
+- One `auto` request was rate limited by Groq's free tier and answered by `gpt-oss-120b` as a fallback. It was left out and run again.
+
+```bash
+python3 eval/compare_routers.py                              # offline; needs Ollama for the embeddings
+```
+
+```bash
+python3 eval/collect_answers.py --url http://localhost:8080  # asks the models; resumes where it stopped
+```
+
+The Grafana dashboard's **Routing** row shows the share of `auto` requests that escalated, which models answered, and escalations over time. Metrics: `llmgate_escalations_total{from,to}`, and the `route` label (`auto` or `direct`) on `llmgate_requests_total`. `request_log` has `escalated_from`.
+
 ## Caching
 
 Before any model is called, the gateway checks two cache layers:
@@ -332,7 +392,7 @@ Before any model is called, the gateway checks two cache layers:
 
 A hit is sent as JSON or as a stream, whichever the client asked for. Its headers say `X-LLMGate-Provider: cache` and `X-LLMGate-Cache: hit-exact` or `hit-semantic`, with `X-LLMGate-Cache-Similarity` and `X-LLMGate-Cost-Saved-USD`.
 
-**What gets stored.** Only complete answers (`finish_reason: stop`) from the model that was asked for. A fallback model's answer is never stored as the requested model's. Answers are stored in the background after the response has been sent.
+**What gets stored.** Only complete answers (`finish_reason: stop`) from the model that was asked for (for `auto`, any model in its ladder; `auto` has its own entries). A fallback model's answer is never stored as the requested model's. Answers are stored in the background after the response has been sent.
 
 **What never uses the cache:**
 - requests with `temperature` above 1.0 (the client wants variety)
@@ -415,7 +475,7 @@ Changing the embedding model needs a migration (the column is `vector(768)`). En
 ```
 src/main/java/dev/llmgate/
 ├── api/                 ChatController (/v1/*), ChatService (the pipeline), ApiExceptionHandler, dto/
-├── routing/             ModelRegistry: "model" → provider + upstream id + price
+├── routing/             ModelRegistry: "model" → RoutePlan (the "auto" ladder, fallbacks, prices)
 ├── cost/                CostCalculator
 ├── observability/       RequestTrace → RequestRecord → RequestObserver (GatewayMetrics + RequestLogWriter)
 ├── resilience/          FailoverExecutor (retry + breaker + fallback), CircuitBreakers, FirstToken, Attempt
@@ -431,15 +491,16 @@ src/main/java/dev/llmgate/
 └── config/              GatewayProperties (llmgate.* in application.yml), ProvidersConfig (adapter beans)
 ```
 
-### How a request flows today (Phase 5)
+### How a request flows today (Phase 6)
 
 ```
-client ─▶ ChatController ─▶ ChatService ─▶ ModelRegistry.resolveChain(model) = [model, fallback 1, fallback 2]
+client ─▶ ChatController ─▶ ChatService ─▶ ModelRegistry.plan(model) = [model or "auto" ladder, then fallbacks]
                                        ─▶ ResponseCache: Redis exact key? ─▶ hit: answer now (provider "cache")
                                                          embed prompt ─▶ pgvector top 3 + guards? ─▶ hit: answer now
                                        ─▶ (miss) FailoverExecutor: for each model: circuit open? skip
                                               └─ adapter.complete / adapter.stream (+ FirstToken) ─▶ Ollama / Groq / Gemini
                                                  transient error → retry once │ 429 / still failing → next model
+                                                 "auto" and an empty answer → next model in the ladder
        ◀─ OpenAI JSON + X-LLMGate-* headers, or SSE chunks + stats comment + [DONE]
                      │ complete answer from the model asked for ─▶ stored in Redis + pgvector (background)
                      │ when the request ends, however it ends (once)
@@ -448,7 +509,7 @@ client ─▶ ChatController ─▶ ChatService ─▶ ModelRegistry.resolveChai
                               ─▶ bounded queue ─▶ batch insert every 500 ms ─▶ Postgres request_log ─▶ Grafana tables
 ```
 
-Later phases plug into `ChatService`: auth, rate limiting, PII redaction, exact cache, semantic cache, router and resilience.
+Later phases plug into `ChatService`: auth, rate limiting, budgets and PII redaction.
 
 ## Design notes
 

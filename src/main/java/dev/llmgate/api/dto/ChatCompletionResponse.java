@@ -21,6 +21,12 @@ public record ChatCompletionResponse(
     public record Choice(int index, ChatMessage message, @JsonProperty("finish_reason") String finishReason) {
     }
 
+    /** Ended by the token limit before any visible text (e.g. a reasoning model that was still thinking). */
+    public boolean isCutOffWithoutText() {
+        return choices != null && !choices.isEmpty() && choices.stream().allMatch(c -> "length".equals(c.finishReason())
+                && (c.message() == null || c.message().content() == null || c.message().content().isBlank()));
+    }
+
     public static ChatCompletionResponse of(String model, String content, String finishReason, Usage usage) {
         return new ChatCompletionResponse(
                 "chatcmpl-" + UUID.randomUUID().toString().replace("-", ""),

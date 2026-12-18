@@ -15,14 +15,24 @@ public record GatewayProperties(
         List<ModelEntry> models,
         RequestLog requestLog,
         Resilience resilience,
-        Cache cache) {
+        Cache cache,
+        Routing routing) {
 
     public GatewayProperties {
         providers = providers == null ? Map.of() : providers;
         models = models == null ? List.of() : models;
         requestLog = requestLog == null ? new RequestLog(10_000, 200, Duration.ofMillis(500)) : requestLog;
         resilience = resilience == null ? Resilience.DEFAULTS : resilience;
+        routing = routing == null ? new Routing(null) : routing;
         cache = cache == null ? new Cache(false, 1.0, null, null) : cache;
+    }
+
+    /** Model "auto": catalog ids from cheapest to strongest. Empty = "auto" is not offered. */
+    public record Routing(List<String> auto) {
+
+        public Routing {
+            auto = auto == null ? List.of() : List.copyOf(auto);
+        }
     }
 
     /** The response cache (see application.yml). */

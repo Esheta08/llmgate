@@ -27,6 +27,7 @@ import reactor.util.retry.Retry;
  *       transient failure     → retry the same model once, after a jittered backoff (5xx, timeout, lost connection)
  *       429 / open circuit /
  *       still failing         → next model in the chain
+ *       empty answer          → next model ("auto" only, see EmptyAnswerException)
  *       400                   → stop: the request itself is wrong, every model would refuse it
  * all failed                  → the last error, with a summary of every attempt
  * </pre>
@@ -76,6 +77,12 @@ public class FailoverExecutor {
                         return Mono.error(index == 0 ? e : allFailed(pe, attempts));
                     }
                     ModelRoute next = chain.get(index + 1);
+                    if (pe instanceof EmptyAnswerException) {
+                        log.info("escalating {} -> {}: empty answer", route.modelId(), next.modelId());
+                        Counter.builder("llmgate.escalations").description("Requests to \"auto\" moved to a stronger model")
+                                .tag("from", route.modelId()).tag("to", next.modelId()).register(meters).increment();
+                        return tryFrom(index + 1, chain, call, onServed, attempts);
+                    }
                     log.warn("fallback {} -> {} after: {}", route.modelId(), next.modelId(), pe.getMessage());
                     Counter.builder("llmgate.fallbacks").description("Requests handed to the next model in the chain")
                             .tag("from", route.modelId()).tag("to", next.modelId())

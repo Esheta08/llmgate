@@ -5,7 +5,8 @@ services:
   gateway:
     build: .
     ports:
-      - "8080:8080"
+      # Port 8080 already taken?  GATEWAY_PORT=8081 docker compose up -d
+      - "${GATEWAY_PORT:-8080}:8080"
     environment:
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
       LLMGATE_DEFAULT_MODEL: ${LLMGATE_DEFAULT_MODEL:-llama3.2:1b}

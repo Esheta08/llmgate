@@ -215,7 +215,8 @@ class ChatCompletionsIntegrationTest {
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.object").isEqualTo("list")
-                .jsonPath("$.data.length()").isEqualTo(5)
+                .jsonPath("$.data.length()").isEqualTo(6) // 5 catalog models + "auto"
+                .jsonPath("$.data[0].id").isEqualTo("auto")
                 .jsonPath("$.data[?(@.id=='gemini-flash')].owned_by").isEqualTo("gemini");
     }
 }

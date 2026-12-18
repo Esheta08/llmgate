@@ -30,7 +30,13 @@ public record RequestRecord(
         String fallbackFrom,
         String attemptDetail,
         Double cacheSimilarity,
-        BigDecimal costSavedUsd) {
+        BigDecimal costSavedUsd,
+        String escalatedFrom) {
+
+    /** The client let the gateway choose the model. */
+    public boolean auto() {
+        return requestedModel != null && "auto".equalsIgnoreCase(requestedModel.trim());
+    }
 
     public enum Outcome {
         SUCCESS, ERROR, STREAM_ERROR, CLIENT_DISCONNECT;

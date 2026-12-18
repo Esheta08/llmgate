@@ -51,6 +51,12 @@ public record ChatCompletionChunk(
                 || (c.delta() != null && c.delta().content() != null && !c.delta().content().isEmpty()));
     }
 
+    /** Ended by the token limit, with no text in this chunk. */
+    public boolean isCutOffWithoutText() {
+        return choices != null && !choices.isEmpty() && choices.stream().allMatch(c -> "length".equals(c.finishReason())
+                && (c.delta() == null || c.delta().content() == null || c.delta().content().isBlank()));
+    }
+
     public ChatCompletionChunk withoutUsage() {
         return usage == null ? this : new ChatCompletionChunk(id, object, created, model, choices, null);
     }

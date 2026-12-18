@@ -23,6 +23,14 @@ public final class FirstToken {
     }
 
     public static Mono<Flux<ChatCompletionChunk>> await(Flux<ChatCompletionChunk> chunks) {
+        return await(chunks, null);
+    }
+
+    /**
+     * @param rejectEmptyFrom a provider name to fail with {@link EmptyAnswerException} when the stream was cut
+     *                        off before any text (all budget spent on hidden reasoning); null to pass it on
+     */
+    public static Mono<Flux<ChatCompletionChunk>> await(Flux<ChatCompletionChunk> chunks, String rejectEmptyFrom) {
         return chunks
                 .filter(c -> c.hasContentOrFinish() || c.usage() != null)
                 // switchOnFirst: look at the first signal, then hand on the rest of the SAME subscription
@@ -34,6 +42,13 @@ public final class FirstToken {
                     }
                     if (!first.hasValue()) {
                         return Flux.just(Flux.<ChatCompletionChunk>empty()); // completed with no output at all
+                    }
+                    if (rejectEmptyFrom != null && first.get().isCutOffWithoutText()) {
+                        // Read to the end first: the token counts, which are billed, come after the finish chunk.
+                        return rest.mapNotNull(ChatCompletionChunk::usage).collectList()
+                                .<Flux<ChatCompletionChunk>>flatMap(u -> Mono.error(new EmptyAnswerException(
+                                        rejectEmptyFrom, u.isEmpty() ? null : u.get(u.size() - 1))))
+                                .flux();
                     }
                     return Flux.just(Flux.concat(Mono.just(roleChunk(first.get())), rest));
                 }, false)

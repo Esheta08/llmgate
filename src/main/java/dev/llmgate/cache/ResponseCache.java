@@ -11,6 +11,7 @@ import dev.llmgate.api.dto.ChatCompletionRequest;
 import dev.llmgate.api.dto.Usage;
 import dev.llmgate.config.GatewayProperties;
 import dev.llmgate.routing.ModelRoute;
+import dev.llmgate.routing.RoutePlan;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.DistributionSummary;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -53,15 +54,15 @@ public class ResponseCache {
         private final String status;
         private final CachedAnswer answer;
         private final Double similarity;
-        private final String modelId;
+        private final RoutePlan plan;
         private final String exactKey;
         private final CacheKeys.SemanticScope scope;
         private final float[] vector;
 
-        private Lookup(String status, CachedAnswer answer, Double similarity, String modelId, String exactKey,
+        private Lookup(String status, CachedAnswer answer, Double similarity, RoutePlan plan, String exactKey,
                 CacheKeys.SemanticScope scope, float[] vector) {
             this.status = status;
-            this.modelId = modelId;
+            this.plan = plan;
             this.answer = answer;
             this.similarity = similarity;
             this.exactKey = exactKey;
@@ -89,7 +90,7 @@ public class ResponseCache {
         }
 
         Lookup with(String newStatus, CachedAnswer a, Double sim, float[] v) {
-            return new Lookup(newStatus, a, sim, modelId, exactKey, scope, v);
+            return new Lookup(newStatus, a, sim, plan, exactKey, scope, v);
         }
     }
 
@@ -115,17 +116,17 @@ public class ResponseCache {
     }
 
     /** Never fails and never empty: at worst, a miss. */
-    public Mono<Lookup> lookup(ChatCompletionRequest request, ModelRoute primary, CacheMode mode) {
+    public Mono<Lookup> lookup(ChatCompletionRequest request, RoutePlan plan, CacheMode mode) {
         if (!config.enabled() || mode == CacheMode.OFF
                 || (request.temperature() != null && request.temperature() > config.maxTemperature())) {
             return Mono.just(Lookup.NOT_USED);
         }
         return Mono.fromCallable(() -> {
-            String exactKey = keys.exact(request, primary.modelId());
+            String exactKey = keys.exact(request, plan.name());
             CacheKeys.SemanticScope scope = config.semantic().enabled() && mode != CacheMode.EXACT
-                    ? keys.semantic(request, primary.modelId(), config.semantic().maxPromptChars())
+                    ? keys.semantic(request, plan.name(), config.semantic().maxPromptChars())
                     : null;
-            return new Lookup(mode == CacheMode.REFRESH ? REFRESH : MISS, null, null, primary.modelId(), exactKey, scope,
+            return new Lookup(mode == CacheMode.REFRESH ? REFRESH : MISS, null, null, plan, exactKey, scope,
                     null);
         }).flatMap(base -> base.status.equals(REFRESH) ? Mono.just(base)
                 : lookupExact(base).switchIfEmpty(Mono.defer(() -> lookupSemantic(base))));
@@ -196,7 +197,7 @@ public class ResponseCache {
      */
     public void store(Lookup lookup, ModelRoute served, String content, String finishReason, Usage usage, Double costUsd) {
         if (!(MISS.equals(lookup.status) || REFRESH.equals(lookup.status))
-                || !served.modelId().equals(lookup.modelId)
+                || !lookup.plan.inLadder(served.modelId())
                 || !"stop".equals(finishReason) || content == null || content.isBlank()) {
             return;
         }

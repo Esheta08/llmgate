@@ -926,7 +926,7 @@
         "h": 8,
         "w": 10,
         "x": 0,
-        "y": 74
+        "y": 83
       },
       "targets": [
         {
@@ -961,7 +961,7 @@
         "h": 8,
         "w": 14,
         "x": 10,
-        "y": 74
+        "y": 83
       },
       "targets": [
         {
@@ -1115,7 +1115,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Fallbacks per second (from \u2192 to)",
+      "title": "Fallbacks per second (from → to)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1133,7 +1133,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "legendFormat": "{{from}} \u2192 {{to}} ({{reason}})",
+          "legendFormat": "{{from}} → {{to}} ({{reason}})",
           "expr": "sum by (from, to, reason) (rate(llmgate_fallbacks_total[$__rate_interval]))"
         }
       ],
@@ -1803,6 +1803,176 @@
         "showHeader": true
       },
       "id": 32
+    },
+    {
+      "type": "row",
+      "title": "Routing: model \"auto\" (Phase 6)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 74
+      },
+      "panels": [],
+      "id": 33
+    },
+    {
+      "type": "stat",
+      "title": "\"auto\" answers that needed the stronger model",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 75
+      },
+      "description": "Escalations: the cheap model ran out of tokens before writing an answer. Cache hits are excluded.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "instant": true,
+          "expr": "100 * sum(increase(llmgate_escalations_total[$__range])) / clamp_min(sum(increase(llmgate_requests_total{route=\"auto\",outcome=\"success\",provider!=\"cache\"}[$__range])), 1)",
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "id": 34
+    },
+    {
+      "id": 35,
+      "type": "piechart",
+      "title": "Who answered \"auto\"",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 6,
+        "y": 75
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (model) (increase(llmgate_requests_total{route=\"auto\",outcome=\"success\",provider!=\"cache\"}[$__range]))",
+          "legendFormat": "{{model}}",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "pieType": "donut",
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "values": [
+            "value",
+            "percent"
+          ]
+        }
+      },
+      "description": "Includes fallbacks; excludes cache hits."
+    },
+    {
+      "type": "timeseries",
+      "title": "Escalations per second (from → to)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 14,
+        "y": 75
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "legendFormat": "{{from}} → {{to}}",
+          "expr": "sum by (from, to) (rate(llmgate_escalations_total[$__rate_interval]))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 36,
+      "description": "Not outages: those are in the Resilience row."
     }
   ],
   "annotations": {
